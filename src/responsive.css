@@ -1,0 +1,270 @@
+/* Keep long resident text inside its card, including unbroken reference numbers. */
+.desk-title,
+.modal-top > div,
+.detail-content > *,
+.table-area,
+.resident-cell,
+.desk .panel-heading > *,
+.shared-row > div,
+.detail-block,
+.edit-controls {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.desk-title {
+  text-wrap: balance;
+}
+.desk .desk-tools .inbox-button {
+  width: 44px;
+  height: 44px;
+}
+.desk .desk-account {
+  min-height: 44px;
+}
+.desk .desk-account:focus-visible,
+button:focus-visible,
+.desk-link:focus-visible {
+  outline: 3px solid #1ca780;
+  outline-offset: 2px;
+}
+.detail-modal {
+  overscroll-behavior: contain;
+}
+.detail-modal .modal-close {
+  width: 44px;
+  height: 44px;
+  flex: none;
+}
+.detail-modal .modal-top h2 {
+  overflow-wrap: anywhere;
+}
+.detail-modal .modal-statusline {
+  flex-wrap: wrap;
+}
+.detail-modal .review-tag {
+  font-size: 11px;
+}
+.desk .metric {
+  border-radius: 12px;
+}
+.desk .metric:focus-visible {
+  outline-offset: -3px;
+}
+body:has(.modal-backdrop, dialog[open]) {
+  overflow: hidden;
+}
+
+@media (max-width: 900px) {
+  .desk-drawer,
+  .desk-drawer .desk-rail {
+    height: 100dvh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .desk-drawer nav {
+    padding-bottom: calc(28px + env(safe-area-inset-bottom));
+  }
+  .desk-drawer .desk-link {
+    min-height: 46px;
+  }
+  .desk .desk-page {
+    padding-bottom: calc(32px + env(safe-area-inset-bottom));
+  }
+  .desk .desk-control {
+    width: 42px;
+    height: 44px;
+  }
+  .desk .desk-title {
+    max-height: 2.6em;
+    overflow: hidden;
+  }
+  .desk .filter-tabs button,
+  .desk .photo-actions button,
+  .detail-modal .edit-controls button {
+    min-height: 44px;
+    height: auto;
+    white-space: normal;
+  }
+  .desk :is(.report-form, .profile-editor, .search-box) :is(input, select, textarea),
+  .auth-form :is(input, select),
+  .detail-modal .edit-controls :is(select, textarea) {
+    font-size: 16px;
+  }
+  .desk .report-form :is(input, select, textarea) {
+    scroll-margin-top: 82px;
+  }
+}
+
+@media (max-width: 600px) {
+  .desk .overview-strip {
+    gap: 9px;
+    padding: 12px;
+    background: linear-gradient(145deg, #e7f6ef, #f1f9f6);
+  }
+  .desk .metric {
+    background: white;
+    padding: 13px 10px;
+    gap: 4px 9px;
+    border: 1px solid #dfebe6;
+    box-shadow: 0 2px 4px #12493806;
+    grid-template-columns: 34px minmax(0, 1fr);
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+  .desk .metric::after {
+    display: none;
+  }
+  .desk .metric-icon {
+    width: 34px;
+    height: 36px;
+  }
+  .desk .completion {
+    padding: 4px 3px 2px;
+  }
+  .desk .completion-ring strong {
+    font-size: 21px;
+  }
+  .desk .panel-heading {
+    row-gap: 9px;
+  }
+  .desk .filter-tabs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px;
+  }
+  .desk .filter-tabs button {
+    padding: 6px;
+    line-height: 1.3;
+  }
+  .desk .filter-tabs button:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+  .desk .table-row .issue-text b {
+    font-size: 15px;
+    line-height: 1.35;
+  }
+  .desk .table-row .issue-text small {
+    line-height: 1.55;
+  }
+  .desk .table-row .table-area {
+    white-space: normal;
+  }
+  .desk .form-actions .primary-button {
+    width: 100%;
+    justify-content: center;
+    min-height: 48px;
+  }
+  .desk .report-form .field-helper {
+    font-size: 13px;
+    line-height: 1.5;
+  }
+  .desk .report-form .photo-actions {
+    gap: 8px;
+  }
+  .modal-backdrop {
+    align-items: flex-end;
+    padding: 0;
+  }
+  .detail-modal {
+    width: 100%;
+    max-height: 96dvh;
+    border-radius: 20px 20px 0 0;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .detail-modal .modal-top {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    gap: 8px;
+  }
+  .detail-modal .modal-top h2 {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .detail-modal .detail-side {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    align-items: stretch;
+  }
+  .detail-modal .detail-content {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .detail-modal .edit-controls label {
+    margin-bottom: 10px;
+  }
+  .detail-modal .ai-suggestion {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
+  .detail-modal .ai-spark {
+    display: none;
+  }
+  .detail-modal .review-tag {
+    justify-self: start;
+  }
+}
+@media (max-width: 365px) {
+  .desk .overview-strip {
+    padding: 9px;
+    gap: 7px;
+  }
+  .desk .metric {
+    grid-template-columns: 28px minmax(0, 1fr);
+    padding: 12px 6px;
+    gap: 2px 5px;
+  }
+  .desk .metric-icon {
+    width: 28px;
+    height: 32px;
+  }
+  .desk .desk-title {
+    font-size: 14px;
+    letter-spacing: 0;
+  }
+  .desk .desk-top {
+    gap: 0;
+  }
+  .desk .desk-top .desk-tools {
+    flex: 0 0 auto;
+  }
+  .desk .desk-top .desk-title {
+    flex: 1 1 0;
+    text-wrap: wrap;
+  }
+  .desk .language-picker select {
+    width: 74px;
+  }
+  .desk .desk-top .mobile-search {
+    width: 34px;
+  }
+  .desk .desk-top:has(.mobile-search) .desk-title {
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .desk .upload-area {
+    text-align: center;
+    padding-inline: 10px;
+  }
+  .desk .report-action {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .desk .report-action button {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+}
+@media (max-height: 480px) {
+  .detail-modal .modal-top {
+    position: static;
+  }
+  .desk-drawer .desk-brand {
+    padding: 12px;
+  }
+  .desk .desk-top {
+    height: 54px;
+  }
+}
