@@ -1,0 +1,183 @@
+.report-wizard {
+  min-width: 0;
+  outline: none;
+}
+.report-steps {
+  list-style: none;
+  display: flex;
+  padding: 0;
+  margin: 0 0 18px;
+  gap: 12px;
+}
+.report-steps li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1;
+}
+.report-steps li:last-child { flex: none; }
+.report-steps li:not(:last-child)::after {
+  content: '';
+  height: 2px;
+  background: #dce8e2;
+  flex: 1;
+}
+.report-steps li.done::after { background: #70b99c; }
+.report-steps button {
+  min-height: 44px;
+  display: inline-flex;
+  gap: 9px;
+  align-items: center;
+  border: none;
+  background: none;
+  padding: 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: #586f67;
+}
+.report-steps button:disabled { opacity: 1; cursor: default; }
+.report-steps i {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  flex: none;
+  background: white;
+  border-radius: 50%;
+  font-style: normal;
+  border: 1px solid #cadcd4;
+}
+.report-steps :is([aria-current], .done) button { color: var(--green-dark); }
+.report-steps [aria-current] i {
+  color: white;
+  border-color: var(--green);
+  background: var(--green);
+  box-shadow: 0 0 0 4px #d9f0e6;
+}
+.report-steps .done i { background: #d9f0e6; border-color: transparent; }
+.report-steps .done button:hover { text-decoration: underline; }
+.photo-chooser {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(180px, 32%);
+  gap: 14px;
+  margin-top: 12px;
+  align-items: center;
+}
+.desk .photo-chooser .upload-area {
+  margin: 0;
+  min-width: 0;
+  text-align: center;
+  border-color: #97bfae;
+  padding-inline: 8px;
+}
+.desk .photo-chooser .has-image {
+  background: #f1f5f3;
+  height: clamp(180px, 26vw, 292px);
+  padding: 0 0 32px;
+}
+.photo-chooser .upload-cover {
+  font-size: 12px;
+  justify-content: center;
+  padding: 8px;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.photo-chooser .photo-actions {
+  margin: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.photo-chooser .photo-actions button,
+.report-wizard .form-actions button,
+.report-wizard .ai-review-button {
+  justify-content: center;
+  min-height: 44px;
+  height: auto;
+  white-space: normal;
+}
+.remove-photo, .report-summary header button {
+  background: transparent;
+  font-weight: 700;
+  font-size: 14px;
+  border: none;
+  color: #a43827;
+  min-height: 44px;
+}
+.report-wizard .ai-review-button { width: 100%; background: #ecf8f2; }
+.report-wizard .form-actions .primary-button { width: auto; margin-left: auto; }
+.step-back svg { transform: rotate(180deg); }
+.report-summary {
+  color: var(--ink);
+  overflow-wrap: anywhere;
+  font-size: 15px;
+  line-height: 1.55;
+}
+.report-summary section {
+  border-top: 1px solid var(--line);
+  padding-block: 8px 18px;
+}
+.report-summary header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.report-summary h3 {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+.report-summary header button { color: var(--green); padding-inline: 0; }
+.report-summary img {
+  width: 100%;
+  max-height: 300px;
+  object-fit: contain;
+  background: #f1f5f3;
+  border-radius: 12px;
+  display: block;
+  margin-bottom: 16px;
+}
+.report-summary strong { display: block; font-size: 17px; }
+.report-summary p { white-space: pre-wrap; margin: 6px 0 0; }
+.report-summary section span { color: var(--green); font-weight: 600; font-size: 14px; }
+.report-visibility {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 10px;
+  background: #eaf7f0;
+  color: var(--green-dark);
+  font-size: 14px;
+}
+.report-visibility svg { flex-shrink: 0; }
+@media (max-width: 620px) {
+  .report-steps { gap: 0; margin-bottom: 12px; }
+  .report-steps li, .report-steps li:last-child { flex: 1; position: relative; }
+  .report-steps button {
+    width: 100%;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 12px;
+  }
+  .report-steps li:not(:last-child)::after {
+    position: absolute;
+    top: 14px;
+    width: calc(100% - 46px);
+    left: calc(50% + 23px);
+  }
+  .photo-chooser { grid-template-columns: 1fr; gap: 9px; }
+  .desk .photo-chooser .upload-area:not(.has-image) { height: 112px; }
+  .photo-chooser .photo-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .photo-chooser .photo-actions .outline-button { padding: 7px 5px; font-size: 13px; }
+  .photo-chooser .remove-photo { grid-column: 1 / -1; }
+  .report-wizard .form-actions button { padding-inline: 12px; }
+  .report-wizard + .form-aside { display: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .report-wizard .form-card-title { animation: report-enter .2s ease-out; }
+  @keyframes report-enter {
+    from { opacity: 0; transform: translateY(5px); }
+  }
+}

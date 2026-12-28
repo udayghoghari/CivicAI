@@ -1,3 +1,12 @@
+export const emptyLocation = {
+  city: '',
+  customCity: '',
+  area: '',
+  customArea: '',
+  sector: '',
+  customSector: '',
+};
+
 export const maharashtraAreas = {
   Ahilyanagar: [],
   Akola: ['Gorakshan Road', 'Malkapur', 'Ramdaspeth'],

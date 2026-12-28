@@ -1,21 +1,39 @@
 # CivicAI
 
-A Semester 1 MCA prototype for reporting neighborhood issues in Maharashtra. Residents can report a problem in English, Hindi or Marathi, check for similar reports and track how a department responds.
+## Code structure
 
-**React · Node.js · Express · MongoDB · Python · Flask**
+- `shared/departments.json` maps complaint categories to default departments. The form, API, database schema, demo data and JavaScript AI checks use this mapping. Training examples and visual prompts still need separate updates when adding a new category.
+- `src/components/` contains the location dropdowns, photo picker and complaint details. The screens in `src/` combine these components.
+- `src/hooks/` handles text suggestions, photo analysis and loading private evidence.
+- `src/styles.css` and `src/workspace.css` load the files in `src/styles/` in cascade order.
+- `server/src/routes/complaints.js` defines URLs and access checks. The controllers in `server/src/controllers/` handle submissions, queries, community support and repairs.
+- `server/src/services/` holds classification, duplicate matching, complaint deadlines and repair checks. `server/src/middleware/upload.js` handles photo uploads.
 
-[Local setup](#run-locally) · [Demo accounts](#demo-accounts) · [API outline](#api-outline)
+## Dashboard and navigation
 
-> For classroom use with synthetic data. Keep the app on a trusted local network. Do not upload personal photographs, contact details or precise home locations.
+The four tiles open filtered lists. The chart groups reports by submission date and counts how many of those reports are currently resolved. It uses bars when at most half the days have submissions, and lines for busier periods. Select 7, 14, 30 or 90 days. Tap the chart or use the arrow keys to inspect a date. New demo complaints span several dates. Repeating setup preserves existing dates.
 
+On phones, the bottom shortcuts follow the signed-in role. The menu still contains every destination and sign-out. Back or Escape closes complaint details and keeps the previous filter. Forward reopens the report after the API checks access.
 
 ## Current demo workflow
 
-1. Write a complaint in English, Hindi, Marathi or a mix. Choose a category or let CivicAI suggest one. Attach one photo. The optional photo preview compares the photo with the description and selection. The server repeats all checks at submission.
+1. The resident completes three steps. Use Back or the completed step labels to revise a report. Unsaved details and the photo stay in memory while switching steps. Leaving the form or reloading clears the draft.
+   - **Issue details** — Take or select one JPG, PNG or WEBP photo up to 10 MB. Optionally select **Analyze photo** for an editable draft. Add a title, description and category, or let CivicAI choose the category. English, Hindi, Marathi and mixed-language complaints are supported.
+   - **Location** — Choose the city, locality and any required sector. Add a landmark or map pin if useful. Community sharing for +1 support is optional.
+   - **Review** — Check the image, text, location and sharing choice. Look for similar reports. Only **Submit report** starts submission. The server repeats the checks even if photo analysis was skipped.
 2. When category, text, photo or origin checks disagree or are uncertain, submission pauses without saving a report. The citizen can apply a suggested category, edit the draft, or explicitly choose **Submit for manual review**. Applying a suggestion only updates the dropdown. Submit again to run the checks. Clear matches go to the department. Only the citizen's explicit request creates an admin review task. Staff cannot access held reports.
 3. In All complaints, choose Manual review, confirm the category and choose a department. Completing review releases the pending report to that team.
 4. Staff or an administrator must attach an after-photo when changing a report to Resolved. Older reports marked Awaiting repair photo need an upload before the resident can confirm the fix. The resident can also explain what remains and reopen it to In Progress. Resolved totals include repairs awaiting confirmation.
 5. New and reopened reports get a seven-day target. Set CIVICAI_TARGET_DAYS in .env to a whole number from 1 to 365 and restart the API to change future targets. Older records without a deadline are excluded from Overdue.
+
+## Reading AI results
+
+The preview and saved complaint use the same analysis panel. **Categories agree** means the photo and description suggest the same category. It does not certify the report. A conflicting selection can be changed before submission. The server still runs its own checks and asks the resident before routing an uncertain report to an administrator.
+
+- **Photo relevance** shows Qwen's evidence label and scene. Qwen supplies no percentage. MobileCLIP may supply a preliminary relative match when Qwen is unavailable.
+- **Description** identifies the trained classifier's category beside its score. A separate warning appears if the text models disagree.
+- **Photo origin** is a separate detector signal. It cannot establish authenticity. An unavailable check has no percentage.
+- **Repair comparison** describes what appears to have changed at the site. If the photos are inconclusive, staff can replace the evidence or explain their on-site check. Residents still confirm or reopen repairs.
 
 ## Notifications and overdue complaints
 
@@ -94,16 +112,7 @@ node scripts/checkLayout.cjs
 
 ## Run locally
 
-1. Create a local `.env` file in the root. Set `JWT_SECRET` and `CIVICAI_DEMO_PASSWORD` to different random strings of at least 32 characters each. Keep this file private.
-
-   ```dotenv
-   PORT=5000
-   MONGODB_URI=mongodb://127.0.0.1:27017/civicai
-   JWT_SECRET=
-   CIVICAI_DEMO_PASSWORD=
-   ML_SERVICE_URL=http://127.0.0.1:8000
-   CLIENT_ORIGIN=http://localhost:5173
-   ```
+1. Copy `.env.example` to `.env` and set a random `JWT_SECRET` (at least 32 characters) and five distinct random `DEMO_*_PASSWORD` values (16–72 ASCII characters). Keep .env private.
 2. Install the JavaScript dependencies:
 
    ```sh
@@ -164,7 +173,9 @@ The Python service is needed for text category suggestions and AI-generated-imag
 
 ## Demo accounts
 
-The role picker asks for the password you set locally before seeding. Existing accounts keep their original passwords. Use a fresh local database with synthetic reports only.
+Enter the matching password from your local .env in the password field, choose a role and click Try demo. Administrator uses DEMO_ADMIN_PASSWORD, staff uses DEMO_ROADS_PASSWORD and citizen uses DEMO_MAYA_PASSWORD. Run npm.cmd run seed once to replace the retired public demo password. Repeating setup preserves custom passwords and complaint progress.
+
+After updating, rebuild the client and restart the API. Sign in again. Sessions use tab storage and expire after eight hours. New photos are resized and stripped of metadata. Existing originals remain on disk and are sanitized on delivery. Keep server/uploads and the database private. LAN mode uses HTTP, so use test data on a trusted network only.
 
 | Role | Email |
 | --- | --- |

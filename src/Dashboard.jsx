@@ -33,6 +33,7 @@ function Totals({ complaints, citizen, filter }) {
             <Glyph name={icon} size={24} />
           </span>
           <span>{t(label)}</span>
+          <span className="metric-arrow" aria-hidden="true"><Glyph name="arrow" size={16} /></span>
           <strong>{value.toLocaleString(locale)}</strong>
         </button>
       ))}
@@ -55,7 +56,7 @@ function Totals({ complaints, citizen, filter }) {
               />
             )}
           </svg>
-          <strong>{total ? +percent.toFixed(1) + '%' : '—'}</strong>
+          <strong>{total ? percent.toLocaleString(locale, { maximumFractionDigits: 1 }) + '%' : '—'}</strong>
         </div>
         <span>{t('Resolution rate')}</span>
       </div>
@@ -183,26 +184,49 @@ function Recent({ complaints, open, filter, citizen, go }) {
 }
 
 export default function Dashboard({ user, complaints, stats, loading, open, go, onFilter }) {
-  const { t } = useLanguage();
-
+  const { t, locale } = useLanguage();
   const citizen = user.role === 'citizen';
+  const admin = user.role === 'admin';
+  const openCount = complaints.filter(item => item.status !== 'Resolved').length;
+  const overdueCount = stats?.overdueCount ?? complaints.filter(item =>
+    item.status !== 'Resolved' && item.dueAt && new Date(item.dueAt) <= new Date()
+  ).length;
+  const heading = citizen ? 'My complaints' : admin ? 'All complaints' : 'Department queue';
   if (loading)
     return (
-      <div className="dashboard-empty" role="status">
-        {t('Loading complaints…')}
+      <div className="overview-loading" role="status">
+        <span>{t('Loading complaints…')}</span>
+        <div aria-hidden="true">{[1,2,3,4].map(n => <i key={n} />)}</div>
+        <i aria-hidden="true" />
       </div>
     );
   return (
     <div className="overview">
-      {citizen && (
-        <div className="report-action">
-          <h1>{t('My complaints')}</h1>
-          <button className="primary-button" onClick={() => go('new')}>
-            <Glyph name="new" />
-            {t('Report an issue')}
+      <div className="report-action">
+        <div>
+          <h1>{t(heading)}</h1>
+          <p className="overview-context">
+            {t('Open complaints')} <b>{openCount.toLocaleString(locale)}</b>
+            <span className="overview-period">· {t('All time')}</span>
+          </p>
+        </div>
+        <div className="dashboard-actions">
+          {admin && stats?.manualReview > 0 && (
+            <button className="action-review" onClick={() => onFilter('Manual review')}>
+              <Glyph name="review" size={17} />{t('Manual review')} ({stats.manualReview})
+            </button>
+          )}
+          {overdueCount > 0 && (
+            <button className="action-late" onClick={() => onFilter('Overdue')}>
+              <Glyph name="overdue" size={17} />{t('Overdue')} ({overdueCount})
+            </button>
+          )}
+          <button className="primary-button" onClick={() => citizen ? go('new') : onFilter()}>
+            <Glyph name={citizen ? 'new' : 'complaints'} size={19} />
+            {t(citizen ? 'Report an issue' : admin ? 'View complaints' : 'View queue')}
           </button>
         </div>
-      )}
+      </div>
       <div className="desk-card summary">
         <Totals complaints={complaints} citizen={citizen} filter={onFilter} />
         <ActivityChart complaints={complaints} />

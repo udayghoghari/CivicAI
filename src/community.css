@@ -82,46 +82,8 @@
   height: auto;
   padding: 10px;
 }
-.text-prediction .text-summary,
-.ai-suggestion .text-summary {
-  display: grid;
-  gap: 5px;
-  min-width: 0;
-  overflow-wrap: anywhere;
-  line-height: 1.45;
-}
-.text-summary strong {
-  color: #006849;
-  font-size: 1rem;
-}
-.text-summary span {
-  color: #395449;
-  font-size: 0.875rem;
-}
 .shared-list {
   padding: 0 var(--pad);
-}
-.nearby > .photo-finding,
-.photo-analysis-tile .photo-finding {
-  display: grid;
-  justify-content: start;
-  gap: 6px;
-  margin: 10px 0;
-  border: 1px solid #ecd5ae;
-  border-radius: 10px;
-  background: #fff7e9;
-  padding: 12px;
-  line-height: 1.5;
-  color: #704418;
-}
-.photo-finding span,
-.nearby .photo-finding p {
-  font-size: 14px;
-  margin: 0;
-}
-.detail-modal .photo-analysis-tile > div p {
-  color: #36574b;
-  font-size: 14px;
 }
 .nearby-matches,
 .pin-picker {

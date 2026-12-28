@@ -3,29 +3,19 @@ import { Glyph } from './Workspace';
 import { Brand, Waterfront } from './City';
 import { useState } from 'react';
 import { request } from './api';
-import {
-  maharashtraAreas,
-  maharashtraCities,
-  khargharSectors,
-  updateFormField,
-  locationForSubmit,
-} from './locations';
+import { emptyLocation, updateFormField, locationForSubmit } from './locations';
+import { LocationFields } from './components/LocationFields';
 import { Icon } from './ComplaintUI';
 
 export function AuthPage({ onAuth }) {
-  const { t, place } = useLanguage();
+  const { t } = useLanguage();
 
   const [mode, setMode] = useState('login');
   const [fields, setFields] = useState({
     name: '',
     email: '',
     password: '',
-    city: '',
-    customCity: '',
-    area: '',
-    customArea: '',
-    sector: '',
-    customSector: '',
+    ...emptyLocation,
   });
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -59,8 +49,10 @@ export function AuthPage({ onAuth }) {
     }
   };
   const demoLogin = async (role) => {
-    const demoPassword = window.prompt('Enter the local demo password');
-    if (!demoPassword) return;
+    if (!fields.password) {
+      setError(t('Enter the demo password above'));
+      return;
+    }
     const emails = {
       admin: 'admin@civicai.local',
       staff: 'roads@civicai.local',
@@ -72,7 +64,7 @@ export function AuthPage({ onAuth }) {
       onAuth(
         await request('/auth/login', {
           method: 'POST',
-          body: JSON.stringify({ email: emails[role], password: demoPassword }),
+          body: JSON.stringify({ email: emails[role], password: fields.password }),
         })
       );
     } catch (e) {
@@ -130,92 +122,7 @@ export function AuthPage({ onAuth }) {
                     />
                   </div>
                 </label>
-                <label>
-                  {t('City in Maharashtra')}
-                  <select required name="city" value={fields.city} onChange={change}>
-                    <option value="">{t('Choose a city')}</option>
-                    {maharashtraCities.map((city) => (
-                      <option key={city} value={city}>
-                        {place(city)}
-                      </option>
-                    ))}
-                    <option value="__custom__">{t('＋ Add custom city')}</option>
-                  </select>
-                  {fields.city === '__custom__' && (
-                    <input
-                      required
-                      name="customCity"
-                      value={fields.customCity}
-                      onChange={change}
-                      placeholder={t('Enter city name')}
-                    />
-                  )}
-                </label>
-                <label>
-                  {t('Area / locality')}
-                  <select
-                    required
-                    name="area"
-                    value={fields.area}
-                    onChange={change}
-                    disabled={!fields.city}
-                  >
-                    <option value="">
-                      {fields.city ? t('Choose an area / locality') : t('Choose a city first')}
-                    </option>
-                    {(maharashtraAreas[fields.city] || []).map((area) => (
-                      <option key={area} value={area}>
-                        {place(area)}
-                      </option>
-                    ))}
-                    <option value="__custom__">{t('＋ Add custom area')}</option>
-                  </select>
-                  {fields.area === '__custom__' && (
-                    <input
-                      required
-                      name="customArea"
-                      value={fields.customArea}
-                      onChange={change}
-                      placeholder={t('Enter area or locality')}
-                    />
-                  )}
-                </label>
-                <label>
-                  {t('Sector')}{' '}
-                  {fields.city === 'Navi Mumbai' && fields.area === 'Kharghar' && (
-                    <em>{t('Required')}</em>
-                  )}
-                  <select
-                    name="sector"
-                    value={fields.sector}
-                    onChange={change}
-                    disabled={!fields.area}
-                    required={fields.city === 'Navi Mumbai' && fields.area === 'Kharghar'}
-                  >
-                    <option value="">
-                      {fields.area ? t('Choose a sector') : t('Choose an area first')}
-                    </option>
-                    {fields.city === 'Navi Mumbai' && fields.area === 'Kharghar' ? (
-                      khargharSectors.map((sector) => (
-                        <option key={sector} value={sector}>
-                          {t(sector)}
-                        </option>
-                      ))
-                    ) : (
-                      <option value="__none__">{t('No sector / not applicable')}</option>
-                    )}
-                    <option value="__custom__">{t('＋ Add custom sector')}</option>
-                  </select>
-                  {fields.sector === '__custom__' && (
-                    <input
-                      required
-                      name="customSector"
-                      value={fields.customSector}
-                      onChange={change}
-                      placeholder={t('Enter sector')}
-                    />
-                  )}
-                </label>
+                <LocationFields fields={fields} change={change} />
               </>
             )}
             <label>
@@ -281,7 +188,7 @@ export function AuthPage({ onAuth }) {
               <span className="demo-spark">✳</span>
               <div>
                 <b>{t('Explore the demo')}</b>
-                <small>{t('Try the app with a sample role')}</small>
+                <small>{t('Enter the demo password above')}</small>
               </div>
             </div>
             <div className="demo-actions">

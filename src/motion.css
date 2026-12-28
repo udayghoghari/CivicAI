@@ -59,8 +59,6 @@
     animation: panel-enter 170ms var(--ease-out);
   }
   .category-options,
-  .photo-finding,
-  .text-summary,
   .upload-area img {
     animation: page-enter 185ms var(--ease-out);
   }

@@ -68,6 +68,7 @@ export default function Workspace({
 
   const [compact, setCompact] = useState(false);
   const [panel, setPanel] = useState('');
+  const searchField = useRef(null);
   const drawer = useRef(null);
   const header = useRef(null);
   const citizen = user.role === 'citizen';
@@ -88,6 +89,15 @@ export default function Workspace({
   ];
   const selected =
     screen === 'complaints' ? shortcuts.find((link) => link.label === status)?.icon || screen : screen;
+  const mobileLinks = [
+    ['dashboard', 'Home', () => go('dashboard')],
+    ['complaints', citizen ? 'Reports' : 'Queue', () => filter()],
+    ...(citizen
+      ? [['new', 'Report', () => go('new')], ['community', 'Community', () => go('community')]]
+      : [...(admin ? [['review', 'Review', () => filter('Manual review')]] : []),
+        ['overdue', 'Overdue', () => filter('Overdue')]]),
+    ['map', 'Map', () => go('map')],
+  ];
   const toggle = (key) => setPanel(panel === key ? '' : key);
   useEffect(() => {
     setPanel('');
@@ -96,6 +106,7 @@ export default function Workspace({
   }, [screen, status]);
   useEffect(() => {
     if (!panel) return;
+    if (panel === 'search') searchField.current?.focus();
     const dismiss = (e) => {
       if (e.key === 'Escape' || !header.current?.contains(e.target)) setPanel('');
     };
@@ -203,6 +214,7 @@ export default function Workspace({
               >
                 <Glyph name="search" size={19} />
                 <input
+                  ref={searchField}
                   name="term"
                   type="search"
                   aria-label={t('Search complaints')}
@@ -270,6 +282,19 @@ export default function Workspace({
           {children}
         </div>
       </main>
+      <nav className="mobile-dock" aria-label={t('Quick navigation')}>
+        {mobileLinks.map(([icon, label, action]) => (
+          <button
+            key={icon}
+            className={'dock-' + icon}
+            aria-current={selected === icon ? 'page' : undefined}
+            onClick={() => { setPanel(''); action(); }}
+          >
+            <Glyph name={icon} size={21} />
+            <span>{t(label)}</span>
+          </button>
+        ))}
+      </nav>
     </div>
   );
 }

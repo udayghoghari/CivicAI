@@ -1,3 +1,4 @@
+const { categories } = require('../complaintOptions');
 const { chat, model } = require('./localChat');
 
 const format = {
@@ -12,7 +13,7 @@ async function draftFromPhoto(photo, language) {
   if (
     photo?.model !== model || photo.fallback || photo.subject !== 'public_scene' ||
     photo.evidence !== 'clear' || !photo.scene?.trim() ||
-    !['Roads', 'Waste', 'Drainage', 'Water', 'Streetlights', 'Other'].includes(photo.category)
+    !categories.includes(photo.category)
   ) return null;
 
   const locale = language === 'hi' ? 'Hindi in Devanagari' :

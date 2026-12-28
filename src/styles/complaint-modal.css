@@ -1,0 +1,268 @@
+dialog.modal-backdrop::backdrop {
+  background: transparent;
+}
+dialog.modal-backdrop:not([open]) {
+  display: none;
+}
+.modal-backdrop {
+  margin: 0;
+  border: 0;
+  color: inherit;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  position: fixed;
+  inset: 0;
+  background: #17251fb5;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  padding: 22px;
+  backdrop-filter: blur(3px);
+}
+.detail-modal {
+  width: min(790px, 100%);
+  max-height: min(88vh, 850px);
+  overflow: auto;
+  background: #f8faf7;
+  border-radius: 11px;
+  box-shadow: 0 22px 80px #10291d55;
+}
+.modal-top {
+  padding: 21px 24px 16px;
+  background: #fff;
+  border-bottom: 1px solid #e9eee7;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+.modal-top h2 {
+  font:
+    700 19px 'Manrope',
+    sans-serif;
+  letter-spacing: -0.6px;
+  color: #2a4032;
+  margin: 8px 0 4px;
+}
+.modal-top p {
+  font-size: 9px;
+  color: #929d93;
+  margin: 0;
+}
+.modal-top p i {
+  display: inline-block;
+  width: 3px;
+  height: 3px;
+  background: #b4beb4;
+  border-radius: 50%;
+  margin: 0 7px 2px;
+}
+.modal-close {
+  width: 28px;
+  height: 28px;
+  background: #f4f6f2;
+  border: 0;
+  border-radius: 50%;
+  font-size: 19px;
+  line-height: 1;
+  color: #788779;
+}
+.modal-statusline {
+  padding: 11px 24px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  border-bottom: 1px solid #e9eee7;
+  background: #fff;
+}
+.modal-category {
+  font-size: 9px;
+  color: #8d988f;
+  margin-left: 4px;
+}
+.detail-content {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 236px;
+  gap: 17px;
+  padding: 18px 20px 20px;
+}
+.detail-main,
+.detail-side {
+  min-width: 0;
+}
+.detail-block {
+  background: #fff;
+  border: 1px solid #e8ede6;
+  border-radius: 7px;
+  padding: 13px 14px;
+  margin-bottom: 10px;
+}
+.detail-block > small {
+  display: block;
+  font-size: 8px;
+  letter-spacing: 1px;
+  color: #9aa49a;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+.detail-block > p {
+  margin: 0;
+  color: #596a5d;
+  font-size: 10px;
+  line-height: 1.6;
+}
+.detail-block > p svg {
+  vertical-align: -3px;
+  color: #7c967d;
+}
+.detail-two {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px;
+}
+.detail-two .detail-block {
+  min-width: 0;
+}
+.team-name {
+  font-weight: 700;
+}
+.assigned-copy {
+  display: block;
+  color: #8c998d;
+  font-size: 8px;
+  margin-top: 5px;
+}
+.evidence-image {
+  width: 100%;
+  max-height: 180px;
+  object-fit: cover;
+  border-radius: 5px;
+}
+.timeline {
+  position: relative;
+  display: grid;
+  gap: 13px;
+  padding-left: 3px;
+}
+.timeline-line {
+  position: absolute;
+  left: 5px;
+  top: 6px;
+  bottom: 7px;
+  width: 1px;
+  background: #e3e9e1;
+}
+.timeline-entry {
+  display: flex;
+  gap: 9px;
+  position: relative;
+}
+.timeline-entry > i {
+  width: 7px;
+  height: 7px;
+  border: 1px solid #9cb39b;
+  border-radius: 50%;
+  background: white;
+  margin-top: 3px;
+  z-index: 1;
+  flex: none;
+}
+.timeline-entry > i.latest {
+  background: #699367;
+  border-color: #699367;
+  box-shadow: 0 0 0 3px #6993671c;
+}
+.timeline-entry b,
+.timeline-entry span {
+  display: block;
+}
+.timeline-entry b {
+  font-size: 9px;
+  font-weight: 600;
+  color: #536456;
+}
+.timeline-entry span {
+  font-size: 8px;
+  color: #9aa49a;
+  margin-top: 3px;
+}
+.detail-side .detail-block {
+  padding: 12px;
+}
+.edit-controls {
+  background: #fff;
+  border: 1px solid #e8ede6;
+  border-radius: 7px;
+  padding: 13px;
+}
+.edit-controls label {
+  font-size: 9px;
+  margin-bottom: 11px;
+}
+.edit-controls select,
+.edit-controls textarea {
+  padding: 8px 9px;
+  font-size: 9px;
+  margin-top: 5px;
+}
+.edit-controls textarea {
+  resize: vertical;
+}
+.save-update {
+  width: 100%;
+  margin-top: 2px;
+  padding: 9px;
+  font-size: 9px;
+}
+.resident-side-note {
+  background: #eef3e9;
+  border: 1px solid #e3eadc;
+  border-radius: 7px;
+  padding: 12px;
+  display: flex;
+  gap: 8px;
+}
+.resident-side-note > span {
+  color: #799875;
+}
+.resident-side-note p {
+  font-size: 9px;
+  color: #7c8a7b;
+  line-height: 1.5;
+  margin: 0;
+}
+.toast {
+  position: fixed;
+  z-index: 30;
+  bottom: 24px;
+  right: 25px;
+  background: #1d4933;
+  color: white;
+  padding: 11px 16px;
+  border-radius: 7px;
+  box-shadow: 0 8px 30px #122b1d44;
+  font-size: 10px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  animation: toast-in 0.2s ease;
+}
+.toast-check {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #ffffff25;
+  display: grid;
+  place-items: center;
+}
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

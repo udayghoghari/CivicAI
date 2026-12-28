@@ -41,9 +41,6 @@ button:focus-visible,
 .detail-modal .modal-statusline {
   flex-wrap: wrap;
 }
-.detail-modal .review-tag {
-  font-size: 11px;
-}
 .desk .metric {
   border-radius: 12px;
 }
@@ -194,16 +191,6 @@ body:has(.modal-backdrop, dialog[open]) {
   }
   .detail-modal .edit-controls label {
     margin-bottom: 10px;
-  }
-  .detail-modal .ai-suggestion {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 6px;
-  }
-  .detail-modal .ai-spark {
-    display: none;
-  }
-  .detail-modal .review-tag {
-    justify-self: start;
   }
 }
 @media (max-width: 365px) {

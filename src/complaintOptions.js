@@ -1,10 +1,5 @@
-export const categories = ['Roads', 'Waste', 'Water', 'Drainage', 'Streetlights', 'Other'];
+import departmentFor from '../shared/departments.json';
 
-export const departments = [
-  'Roads & Transport',
-  'Sanitation',
-  'Water Supply',
-  'Drainage',
-  'Electrical Services',
-  'General Services',
-];
+export { departmentFor };
+export const categories = Object.keys(departmentFor);
+export const departments = Object.values(departmentFor);

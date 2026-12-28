@@ -1,5 +1,6 @@
+const { categories } = require('../complaintOptions');
 const modelId = 'Xenova/mobileclip_s0';
-const civic = new Set(['Roads', 'Waste', 'Water', 'Drainage', 'Streetlights', 'Other']);
+const civic = new Set(categories);
 const groups = {
   'Roads': [
     'a deep pothole in an asphalt road',

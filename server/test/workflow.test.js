@@ -7,8 +7,8 @@ const path = require('node:path');
 const fs = require('node:fs/promises');
 const mongoose = require('mongoose');
 const sharp = require('sharp');
+for (const key of ['ADMIN','MAYA','ROADS','WASTE','WATER']) process.env['DEMO_' + key + '_PASSWORD'] = require('node:crypto').randomBytes(18).toString('hex');
 process.env.JWT_SECRET = randomBytes(32).toString('hex');
-process.env.CIVICAI_DEMO_PASSWORD = randomBytes(24).toString('hex');
 const app = require('../src/index');
 const Complaint = require('../src/models/Complaint');
 
@@ -53,14 +53,28 @@ test('demo setup, account permissions, repair evidence and voting', async t => {
   });
   await Complaint.init();
   seed();
+  const User = require('../src/models/User');
+  const bcrypt = require('bcryptjs');
+  const legacy = await bcrypt.hash('CivicAI123!', 10);
+  await User.updateOne({ email: 'roads@civicai.local' }, { password: legacy });
+  const custom = await bcrypt.hash(randomBytes(18).toString('hex'), 10);
+  await User.updateOne({ email: 'waste@civicai.local' }, { password: custom });
+  const { categories, departmentFor } = require('../src/complaintOptions');
+  assert.deepEqual(Complaint.schema.path('category').enumValues, categories);
+  const examples = await Complaint.find().select('category department');
+  assert.deepEqual(examples.map(c => c.category).sort(), [...categories].sort());
+  for (const example of examples) assert.equal(example.department, departmentFor[example.category]);
   const first = await Complaint.findOne();
   await Complaint.updateOne({ _id: first._id }, { $unset: {reference: 1}, $set: {priority: 'Low'} });
   seed();
+  assert.equal((await User.findOne({ email:'waste@civicai.local' })).password, custom);
   assert.equal(await Complaint.countDocuments(), 6);
   assert.equal((await Complaint.distinct('reference')).filter(Boolean).length, 6);
   assert.equal((await Complaint.findById(first._id)).priority, 'Low');
+  await call('/auth/login', null, 'POST', {email:'admin@civicai.local',password:'CivicAI123!'}, 401);
+  await call('/auth/register', null, 'POST', {name:'Test',email:'extra@civicai.local',password:'test-only'}, 400);
   const login = async name => (await call('/auth/login', null, 'POST', {
-    email: name + '@civicai.local', password: process.env.CIVICAI_DEMO_PASSWORD
+    email: name + '@civicai.local', password: process.env['DEMO_' + name.toUpperCase() + '_PASSWORD']
   })).token;
   const [resident, staff, admin, water] = await Promise.all(['maya','roads','admin','water'].map(login));
   await call('/complaints', null, 'GET', undefined, 401);
@@ -73,7 +87,7 @@ test('demo setup, account permissions, repair evidence and voting', async t => {
   await call(route, staff, 'GET', undefined, 403);
   await call(route + '/feedback', resident, 'POST', { action:'confirm' }, 409);
   const proof = new FormData();
-  const png = await sharp({create:{ width:12, height:12, channels:3, background:'green' }}).png().toBuffer();
+  const png = await sharp({create:{ width:12, height:12, channels:3, background:'green' }}).withMetadata().png().toBuffer();
   proof.append('status', 'Resolved');
   proof.append('proof', new Blob([png], {type:'image/png'}), 'test.png');
   const missing = await call(route, water, 'PATCH', proof, 409);
@@ -87,7 +101,7 @@ test('demo setup, account permissions, repair evidence and voting', async t => {
   const vote = '/complaints/' + issue.id + '/support';
   await call(vote, resident, 'POST', undefined, 409);
   const supporters = await Promise.all([1,2,3].map(async i => (await call('/auth/register', null, 'POST',
-    {name:'Test', email:'test' + i + '@example.test', password: randomBytes(24).toString('hex')}, 201)).token));
+    {name:'Test', email:'test' + i + '@example.test', password:'test-only'}, 201)).token));
   assert.equal((await call(vote, supporters[0], 'POST')).priority, 'Medium');
   await call(vote, supporters[0], 'POST', undefined, 409);
   await Promise.all(supporters.slice(1).map(token => call(vote, token, 'POST')));
@@ -120,6 +134,9 @@ test('demo setup, account permissions, repair evidence and voting', async t => {
         city: 'Pune', area: 'Kothrud', category, requestManualReview })) data.append(key, value);
       return data;
     };
+    const mislabeled = report('Roads');
+    mislabeled.set('image', new Blob([png], {type:'image/jpeg'}), 'wrong.jpg');
+    await call('/complaints/verify-image', resident, 'POST', mislabeled, 400);
     const before = await Complaint.countDocuments();
     subject = 'screen_or_document';
     const unrelated = await call('/complaints/verify-image', resident, 'POST', report('Roads'));
@@ -142,6 +159,24 @@ test('demo setup, account permissions, repair evidence and voting', async t => {
     assert.equal(corrected.complaint.description, edited.get('description'));
     assert.equal(corrected.complaint.department, 'Roads & Transport');
     assert.equal(corrected.complaint.manualReviewRequired, false);
+    async function checkPhoto(url, token, expected) {
+      const response = await originalFetch(new URL(url, api), {
+        headers: token ? { Authorization: 'Bearer ' + token } : {}
+      });
+      assert.equal(response.status, expected);
+      assert.match(response.headers.get('cache-control'), /no-store/);
+      if (expected === 200) {
+        const metadata = await sharp(Buffer.from(await response.arrayBuffer())).metadata();
+        assert.equal(metadata.exif, undefined);
+      }
+    }
+    const photo = corrected.complaint.imageUrl;
+    await checkPhoto(photo, null, 401);
+    for (const token of [water, supporters[0]]) await checkPhoto(photo, token, 404);
+    for (const token of [admin, resident, staff]) await checkPhoto(photo, token, 200);
+    const disk = await sharp(path.join(__dirname, '../uploads', path.basename(photo))).metadata();
+    assert.equal(disk.exif, undefined);
+    assert.ok((await call('/complaints', admin)).complaints.every(c => !c.citizen.email));
     const repairRoute = '/complaints/' + corrected.complaint._id;
     await call(repairRoute, staff, 'PATCH', proof, 400);
     const blue = await sharp({create:{ width:12, height:12, channels:3, background:'blue' }}).png().toBuffer();
@@ -156,6 +191,8 @@ test('demo setup, account permissions, repair evidence and voting', async t => {
     await call(repairRoute, staff, 'PATCH', after, 409);
     after.set('message','Checked the repaired road on site.');
     const override = await call(repairRoute, staff, 'PATCH', after);
+    await checkPhoto(override.complaint.resolutionPhoto, resident, 200);
+    await checkPhoto(override.complaint.resolutionPhoto, supporters[0], 404);
     assert.equal(override.complaint.repairReview.staffNote, after.get('message'));
     await call(repairRoute + '/feedback', resident, 'POST', { action:'reopen', note:'Still broken' });
     comparison = { site: 'same', change: 'fixed' };
@@ -174,6 +211,8 @@ test('demo setup, account permissions, repair evidence and voting', async t => {
     assert.equal(conflict.imageCategory.category, 'Waste');
     assert.equal(await Complaint.countDocuments(), before + 1);
     const requested = await call('/complaints', resident, 'POST', report('Roads', 'true'), 201);
+    await checkPhoto(requested.complaint.imageUrl, staff, 404);
+    await checkPhoto(requested.complaint.imageUrl, admin, 200);
     assert.equal(requested.complaint.department, 'Admin Review');
     assert.match(requested.complaint.manualReviewReason, /Citizen requested manual review/);
     assert.equal(await Complaint.countDocuments(), before + 2);
@@ -255,5 +294,10 @@ test('demo setup, account permissions, repair evidence and voting', async t => {
     assert.ok(!reopened.escalatedAt && reopened.dueAt > now);
     await escalateOverdue(reopened.dueAt);
     assert.equal((await alerts(resident, late)).filter(item => !item.read).length, 1);
+  });
+  await t.test('repeated failed logins are throttled', async () => {
+    const attempt = { email: 'unknown@example.test', password: 'invalid' };
+    for (let i = 0; i < 11; i++) await call('/auth/login', null, 'POST', attempt, 401);
+    await call('/auth/login', null, 'POST', attempt, 429);
   });
 });

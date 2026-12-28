@@ -32,34 +32,66 @@ export default function App() {
   const navigate = useNavigate();
   const location = useLocation();
   const [user, setUser] = useState(getUser());
-  const [screen, setScreen] = useState(() => pathScreens[location.pathname] || 'dashboard');
+  const requested = pathScreens[location.pathname] || 'dashboard';
+  const screen = ['new', 'community'].includes(requested) && user?.role !== 'citizen'
+    ? 'dashboard' : requested;
   const [complaints, setComplaints] = useState([]);
   const [stats, setStats] = useState(null);
   const [staff, setStaff] = useState([]);
   const [loading, setLoading] = useState(false);
+  const [loadedView, setLoadedView] = useState('');
   const [toast, setToast] = useState('');
   const [error, setError] = useState('');
   const [query, setQuery] = useState('');
-  const [statusFilter, setStatusFilter] = useState('All');
+  const status = new URLSearchParams(location.search).get('status');
+  const filters = ['Pending', 'In Progress', 'Resolved', 'Overdue'];
+  if (user?.role === 'admin') filters.push('Manual review');
+  const statusFilter = screen === 'complaints' && filters.includes(status) ? status : 'All';
   const reviewOnly =
     screen === 'complaints' && statusFilter === 'Manual review' && user?.role === 'admin';
+  const searchTerm = screen === 'complaints' ? query : '';
+  // Never show the last page's rows while a new search or filter is loading.
+  const view = JSON.stringify([screen, statusFilter, searchTerm]);
+  const pending = loading || loadedView !== view;
   const generation = useRef(0);
   const [activeComplaint, setActiveComplaint] = useState(null);
-  const [modal, setModal] = useState(false);
+  // History holds only the report ID. Forward and refresh recheck access with the API.
+  const detailId = user && location.state?.complaintId;
+  const detailRef = useRef(null);
+  detailRef.current = detailId;
+  useEffect(() => {
+    if (!detailId) {
+      setActiveComplaint(null);
+      return;
+    }
+    if (activeComplaint?._id === detailId) return;
+    const controller = new AbortController();
+    request('/complaints/' + encodeURIComponent(detailId), { signal: controller.signal })
+      .then(({ complaint }) => {
+        if (!controller.signal.aborted) setActiveComplaint(complaint);
+      })
+      .catch(e => {
+        if (!controller.signal.aborted) {
+          setError(e.message);
+          navigate(location.pathname + location.search, { replace: true });
+        }
+      });
+    return () => controller.abort();
+  }, [detailId]);
   const notify = (message) => {
     setToast(t(message));
     window.setTimeout(() => setToast(''), 3200);
   };
-  const load = async () => {
+  const load = async (background = false) => {
     const current = ++generation.current;
     if (!user) return;
     const filter = screen === 'complaints' && !reviewOnly ? statusFilter : 'All';
-    setLoading(true);
+    if (!background) setLoading(true);
     setError('');
     try {
       const [list, dashboard] = await Promise.all([
         request(
-          `/complaints?status=${encodeURIComponent(filter)}&search=${encodeURIComponent(screen === 'complaints' ? query : '')}${reviewOnly ? '&review=required' : ''}`
+          `/complaints?status=${encodeURIComponent(filter)}&search=${encodeURIComponent(searchTerm)}${reviewOnly ? '&review=required' : ''}`
         ),
         ['admin', 'staff'].includes(user.role) ? request('/complaints/stats') : Promise.resolve(null),
       ]);
@@ -77,38 +109,27 @@ export default function App() {
       setStaff([]);
       setError(e.message);
     } finally {
-      if (current === generation.current) setLoading(false);
+      if (current === generation.current) {
+        setLoadedView(view);
+        setLoading(false);
+      }
     }
   };
 
   useEffect(() => {
-    const nextScreen = pathScreens[location.pathname] || 'dashboard';
-    setScreen(nextScreen);
-    if (nextScreen === 'complaints') {
-      const requestedStatus = new URLSearchParams(location.search).get('status') || 'All';
-      setStatusFilter(
-        ['All', 'Pending', 'In Progress', 'Resolved', 'Overdue', 'Manual review'].includes(
-          requestedStatus
-        )
-          ? requestedStatus
-          : 'All'
-      );
-    }
-  }, [location.pathname, location.search]);
-
-  useEffect(() => {
     if (user && screen !== 'profile' && !(screen === 'community' && user.role === 'citizen')) load();
-  }, [user, screen, statusFilter, query, reviewOnly]);
+  }, [user, view, reviewOnly]);
 
   const navigateScreen = (nextScreen, status = 'All', { replace = false } = {}) => {
-    setScreen(nextScreen);
-    if (nextScreen === 'complaints') {
-      setStatusFilter(status);
-    }
     const path = screenPaths[nextScreen] || '/';
     const search =
       nextScreen === 'complaints' && status !== 'All' ? `?status=${encodeURIComponent(status)}` : '';
-    navigate(`${path}${search}`, { replace });
+    const destination = path + search;
+    if (destination === location.pathname + location.search && !detailId) {
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      return;
+    }
+    navigate(destination, { replace });
   };
 
   const logout = () => {
@@ -117,15 +138,20 @@ export default function App() {
     setStats(null);
     setStaff([]);
     setQuery('');
-    setModal(false);
     setError('');
     setToast('');
     setLoading(false);
+    setLoadedView('');
     setActiveComplaint(null);
     clearSession();
     setUser(null);
     navigateScreen('dashboard', 'All', { replace: true });
   };
+  useEffect(() => {
+    window.addEventListener('civicai:expired', logout);
+    return () => window.removeEventListener('civicai:expired', logout);
+  }, [logout]);
+
   const showComplaints = (status = 'All') => {
     setQuery('');
     navigateScreen('complaints', status);
@@ -134,7 +160,7 @@ export default function App() {
     try {
       const result = await request('/auth/profile', { method: 'PATCH', body: JSON.stringify(profile) });
       setUser(result.user);
-      localStorage.setItem('civicai_user', JSON.stringify(result.user));
+      sessionStorage.setItem('civicai_user', JSON.stringify(result.user));
       notify('Profile saved');
     } catch (e) {
       setError(e.message);
@@ -142,7 +168,7 @@ export default function App() {
   };
   const openComplaint = (complaint) => {
     setActiveComplaint(complaint);
-    setModal(true);
+    navigate(location.pathname + location.search, { state: { complaintId: complaint._id } });
   };
 
   const updateComplaint = async (id, data, feedback = false) => {
@@ -157,9 +183,10 @@ export default function App() {
           : t('Report reopened')
         : t('Complaint updated')
     );
-    setModal(false);
-    setActiveComplaint(null);
-    await load();
+    if (detailRef.current === id) {
+      navigate(-1);
+      await load();
+    }
   };
 
   if (!user)
@@ -181,7 +208,7 @@ export default function App() {
         status={statusFilter}
         stats={stats}
         onInboxChange={() => {
-          if (['dashboard', 'complaints', 'map'].includes(screen)) load();
+          if (['dashboard', 'complaints', 'map'].includes(screen)) load(true);
         }}
         go={navigateScreen}
         filter={showComplaints}
@@ -201,7 +228,7 @@ export default function App() {
         {screen === 'profile' ? (
           <ProfilePage user={user} onSave={saveProfile} />
         ) : screen === 'map' ? (
-          <ComplaintMap user={user} complaints={complaints} loading={loading} open={openComplaint} />
+          <ComplaintMap user={user} complaints={complaints} loading={pending} open={openComplaint} />
         ) : screen === 'community' && user.role === 'citizen' ? (
           <Community />
         ) : screen === 'new' && user.role === 'citizen' ? (
@@ -223,7 +250,7 @@ export default function App() {
           <ComplaintsPage
             user={user}
             complaints={complaints}
-            loading={loading}
+            loading={pending}
             query={query}
             setQuery={setQuery}
             status={statusFilter}
@@ -231,7 +258,6 @@ export default function App() {
             reviewOnly={reviewOnly}
             setStatus={(value) => navigateScreen('complaints', value, { replace: true })}
             open={openComplaint}
-            onQuickUpdate={updateComplaint}
             go={navigateScreen}
           />
         ) : (
@@ -239,19 +265,19 @@ export default function App() {
             user={user}
             complaints={complaints}
             stats={stats}
-            loading={loading}
+            loading={pending}
             open={openComplaint}
             go={navigateScreen}
             onFilter={showComplaints}
           />
         )}
       </Workspace>
-      {modal && activeComplaint && (
+      {detailId && activeComplaint?._id === detailId && (
         <ComplaintModal
           complaint={activeComplaint}
           user={user}
           staff={staff}
-          onClose={() => setModal(false)}
+          onClose={() => navigate(-1)}
           onSave={updateComplaint}
         />
       )}

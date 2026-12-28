@@ -108,6 +108,11 @@ function StreetMap({ reports = empty, mode = 'Pins', point, pick, open }) {
 export function PinPicker({ point, setPoint }) {
   const { t } = useLanguage();
   const [show, setShow] = useState(false);
+  const mounted = useRef(false);
+  useEffect(() => {
+    mounted.current = true;
+    return () => { mounted.current = false; };
+  }, []);
   const [locating, setLocating] = useState(false);
   const [error, setError] = useState('');
   function locate() {
@@ -120,6 +125,7 @@ export function PinPicker({ point, setPoint }) {
     setLocating(true);
     navigator.geolocation.getCurrentPosition(
       ({ coords }) => {
+        if (!mounted.current) return;
         setPoint({ lat: round(coords.latitude), lng: round(coords.longitude) });
         setShow(true);
         setLocating(false);

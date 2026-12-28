@@ -1,7 +1,9 @@
 """Local regression checks. Run from CivicAI with python -m unittest ml.test_languages."""
+import json
+from pathlib import Path
 import unittest
 
-from ml.app import app
+from ml.app import EXAMPLES, app
 
 
 class ComplaintLanguages(unittest.TestCase):
@@ -12,6 +14,11 @@ class ComplaintLanguages(unittest.TestCase):
         response = self.client.post("/predict", json={"text": text})
         self.assertEqual(response.status_code, 200)
         return response.get_json()
+
+    def test_training_categories_match_application(self):
+        mapping = Path(__file__).resolve().parents[1] / "shared" / "departments.json"
+        departments = json.loads(mapping.read_text(encoding="utf-8"))
+        self.assertEqual(set(EXAMPLES), set(departments))
 
     def test_categories(self):
         cases = {

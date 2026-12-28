@@ -8,9 +8,10 @@ __pycache__/
 *.pyc
 
 .env.*
-*.log
-*.pem
+!.env.example
 *.key
+*.pem
+*.log
 *.p12
 .cache/
 .vscode/

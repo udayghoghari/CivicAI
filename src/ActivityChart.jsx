@@ -33,12 +33,19 @@ export default function ActivityChart({ complaints }) {
     return () => observer.disconnect();
   }, []);
   const points = dailyCounts(complaints, days);
+  const submitted = points.reduce((sum, point) => sum + point.total, 0);
+  const resolved = points.reduce((sum, point) => sum + point.resolved, 0);
+  // Isolated submission dates are easier to read as bars than as spikes.
+  const sparse = points.filter(point => point.total).length <= days / 2;
   const peak = Math.max(...points.map((p) => p.total));
   const step = Math.max(1, Math.ceil(peak / 4));
-  const ticks = Math.max(2, Math.ceil(peak / step));
+  const ticks = Math.max(1, Math.ceil(peak / step));
   const left = 18 + String(ticks * step).length * 7;
   const bottom = width < 540 ? 161 : 191;
-  const span = Math.max(width - left - 23, 1);
+  const span = Math.max(width - left - 29, 1);
+  const barWidth = Math.min(23, span / days * 0.76);
+  const barGap = Math.min(3, barWidth * 0.15);
+  const pairedWidth = (barWidth - barGap) / 2;
   const x = (i) => left + (span * i) / (days - 1);
   const y = (n) => bottom - (n / (ticks * step)) * (bottom - 13);
   const labelCount = Math.min(days, Math.max(2, Math.floor(span / 78) + 1));
@@ -71,13 +78,18 @@ export default function ActivityChart({ complaints }) {
         </label>
       </div>
       <div className="chart-key">
-        <span>{t('Submitted')}</span>
-        <span>{t('Now resolved')}</span>
+        <span>{t('Submitted')} <b>{submitted.toLocaleString(locale)}</b></span>
+        <span>{t('Now resolved')} <b>{resolved.toLocaleString(locale)}</b></span>
         <small>{t('By submission date')}</small>
       </div>
       <div ref={root} className="plot">
         {!peak ? (
-          <div className="dashboard-empty">{t('No reports in this period.')}</div>
+          <div className="dashboard-empty chart-empty">
+            <Glyph name="calendar" size={28} />
+            {complaints.length ? (
+              <><b>{t('No reports in this period.')}</b>{days < 90 && t('Try a longer date range.')}</>
+            ) : t('No reports to chart yet.')}
+          </div>
         ) : (
           <>
             <svg width="100%" height={bottom + 33} aria-hidden="true">
@@ -104,12 +116,26 @@ export default function ActivityChart({ complaints }) {
                   {dayLabel.format(points[i].day)}
                 </text>
               ))}
-              <path fill="url(#activity-fill)" d={line('total') + 'V' + bottom + 'H' + left + 'Z'} />
+              {!sparse && <path fill="url(#activity-fill)" d={line('total') + 'V' + bottom + 'H' + left + 'Z'} />}
               {focused && (
                 <path d={'M' + x(index) + ' 8V' + bottom} stroke="#82988f" strokeDasharray="4 4" />
               )}
-              {['total', 'resolved'].map((key) => (
-                <g key={key} color={key === 'total' ? '#00855f' : '#259fc3'}>
+              {sparse ? points.map((point, i) => (
+                <g key={i}>
+                  {point.total > 0 && (
+                    <rect x={x(i) - barWidth / 2} y={y(point.total)}
+                      width={point.resolved ? pairedWidth : barWidth}
+                      height={bottom - y(point.total)} rx={Math.min(4, barWidth / 4)}
+                      fill="#00855f" opacity={focused && index !== i ? 0.55 : 1} />
+                  )}
+                  {point.resolved > 0 && (
+                    <rect x={x(i) + barGap / 2} y={y(point.resolved)} width={pairedWidth}
+                      height={bottom - y(point.resolved)} rx={Math.min(3, barWidth / 4)}
+                      fill="#1689b1" opacity={focused && index !== i ? 0.55 : 1} />
+                  )}
+                </g>
+              )) : ['total', 'resolved'].map((key) => (
+                <g key={key} color={key === 'total' ? '#00855f' : '#1689b1'}>
                   <path
                     d={line(key)}
                     fill="none"
@@ -171,6 +197,7 @@ export default function ActivityChart({ complaints }) {
                 )
               }
               onFocus={() => setIndex((i) => i ?? days - 1)}
+              onKeyDown={e => { if (e.key === 'Escape') setIndex(null); }}
               onBlur={() => setIndex(null)}
               onPointerLeave={(e) => {
                 if (e.pointerType === 'mouse') setIndex(null);

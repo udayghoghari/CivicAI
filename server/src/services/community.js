@@ -163,3 +163,4 @@ function addSupport(userId) {
 }
 
 module.exports = { coordinates, photoHash, matchReport, communityItem, addSupport };
+

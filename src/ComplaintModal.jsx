@@ -1,35 +1,22 @@
 import { useLanguage } from './Language';
-import { useEffect, useState } from 'react';
-import { categories, departments } from './complaintOptions';
-import { Icon, locationLabel, repairState, StatusBadge, PriorityBadge } from './ComplaintUI';
-import { TextSummary, PhotoResult, ImageScreening } from './ReportReview';
-
-const repairLabels = {
-  fixed: 'The photos appear to show a repair at the same spot.',
-  partial: 'Some work is visible, but the repair may be incomplete.',
-  still_visible: 'The original problem still appears visible.',
-  different_site: 'The photos may show different places or subjects.',
-  uncertain: 'The photos do not clearly show the same area and repair.',
-  unavailable: 'Local AI comparison was unavailable.',
-  missing_original: 'The original photo is unavailable for comparison.',
-};
-
-function RepairFinding({ result, note }) {
-  const { t } = useLanguage();
-  if (!repairLabels[result]) return null;
-  return (
-    <div role="status" className={'repair-finding' + (result === 'fixed' ? ' positive' : '')}>
-      <strong>{t('AI repair comparison')}</strong>
-      <p>{t(repairLabels[result])}</p>
-      {note && <p>{t('Update note')} · {note}</p>}
-      <small>{t('Check both photos. AI cannot confirm the repair.')}</small>
-    </div>
-  );
-}
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { categories, departments, departmentFor } from './complaintOptions';
+import { StatusBadge, PriorityBadge } from './ComplaintUI';
+import { useEvidence } from './hooks/useEvidence';
+import { ComplaintDetails, RepairFinding } from './components/ComplaintDetails';
 
 export function ComplaintModal({ complaint, user, staff, onClose, onSave }) {
-  const { t, place, date, activity } = useLanguage();
+  const { t, date } = useLanguage();
 
+  const dialog = useRef(null);
+  useLayoutEffect(() => {
+    const element = dialog.current;
+    element.showModal();
+    return () => element.close();
+  }, []);
+
+  const before = useEvidence(complaint.imageUrl);
+  const after = useEvidence(complaint.resolutionPhoto);
   const [status, setStatus] = useState(complaint.status);
   const [priority, setPriority] = useState(complaint.priority);
   const [department, setDepartment] = useState(complaint.department);
@@ -77,20 +64,29 @@ export function ComplaintModal({ complaint, user, staff, onClose, onSave }) {
       }
     } catch (error) {
       setComparison(error.repairCheck || '');
-      setProblem(error.message);
+      setProblem(error.repairCheck ? '' : error.message);
     } finally {
       setSaving(false);
     }
   };
   return (
-    <div className="modal-backdrop" onClick={onClose}>
+    <dialog
+      className="modal-backdrop"
+      ref={dialog}
+      aria-labelledby="report-title"
+      onCancel={event => {
+        event.preventDefault();
+        onClose();
+      }}
+      onClick={onClose}
+    >
       <section className="detail-modal" onClick={(e) => e.stopPropagation()}>
         <div className="modal-top">
           <div>
             <div className="eyebrow">
               <span /> {t('COMPLAINT DETAILS')}
             </div>
-            <h2>{complaint.title}</h2>
+            <h2 id="report-title">{complaint.title}</h2>
             <p>
               {complaint.reference} <i /> {t('Reported')} {date(complaint.createdAt)}
             </p>
@@ -114,116 +110,7 @@ export function ComplaintModal({ complaint, user, staff, onClose, onSave }) {
           </div>
         )}
         <div className="detail-content">
-          <div className="detail-main">
-            <div className="detail-block">
-              <small>{t('DESCRIPTION')}</small>
-              <p>{complaint.description}</p>
-            </div>
-            <div className="detail-two">
-              <div className="detail-block">
-                <small>{t('LOCATION')}</small>
-                <p>
-                  <Icon name="pin" size={15} /> {locationLabel(complaint, place, true)}
-                </p>
-                {complaint.point && (
-                  <a
-                    className="pin-link"
-                    target="_blank"
-                    rel="noreferrer"
-                    href={
-                      'https://www.openstreetmap.org/?mlat=' +
-                      complaint.point.lat +
-                      '&mlon=' +
-                      complaint.point.lng +
-                      '#map=18/' +
-                      complaint.point.lat +
-                      '/' +
-                      complaint.point.lng
-                    }
-                  >
-                    {t('View pin')}
-                  </a>
-                )}
-              </div>
-              <div className="detail-block">
-                <small>{t('REPORTED BY')}</small>
-                <p>{complaint.citizen?.name || t('You')}</p>
-              </div>
-            </div>
-            <div className="ai-suggestion">
-              <span className="ai-spark">✳</span>
-              <div>
-                <small>{t('AI CATEGORY SUGGESTION')}</small>
-                <TextSummary result={complaint} />
-              </div>
-              <span className="review-tag">{t('REVIEWABLE')}</span>
-            </div>
-            {complaint.imageCategory?.category && (
-              <div className="ai-suggestion photo-analysis-tile">
-                <span className="ai-spark">✳</span>
-                <div>
-                  <small>{t('PHOTO CATEGORY SUGGESTION')}</small>
-                  <PhotoResult result={complaint.imageCategory} />
-                </div>
-              </div>
-            )}
-            {canEdit && <ImageScreening result={complaint.imageVerification} />}
-            {(complaint.imageUrl || complaint.resolutionPhoto) && (
-              <section className="detail-block">
-                <small>{t('PHOTO EVIDENCE')}</small>
-                <div className="proof-pair">
-                  {complaint.imageUrl && (
-                    <figure>
-                      <figcaption>{t('Before repair')}</figcaption>
-                      <a target="_blank" rel="noreferrer" href={complaint.imageUrl}>
-                        <img src={complaint.imageUrl} alt={t('Resident-submitted evidence')} />
-                      </a>
-                    </figure>
-                  )}
-                  {complaint.resolutionPhoto && (
-                    <figure>
-                      <figcaption>
-                        {t(complaint.status === 'Resolved' ? 'AFTER REPAIR' : 'PREVIOUS REPAIR')}
-                      </figcaption>
-                      <a target="_blank" rel="noreferrer" href={complaint.resolutionPhoto}>
-                        <img src={complaint.resolutionPhoto} alt={t('Repair evidence')} />
-                      </a>
-                    </figure>
-                  )}
-                </div>
-                <RepairFinding result={complaint.repairReview?.result} note={complaint.repairReview?.staffNote} />
-                {complaint.status === 'Resolved' && <p>{t(repairState(complaint))}</p>}
-              </section>
-            )}
-            <div className="detail-block">
-              <small>{t('ACTIVITY')}</small>
-              <div className="timeline">
-                <div className="timeline-line" />
-                <div className="timeline-entry">
-                  <i />
-                  <div>
-                    <b>{t('Report submitted')}</b>
-                    <span>{date(complaint.createdAt)}</span>
-                  </div>
-                </div>
-                {(complaint.updates || [])
-                  .slice()
-                  .reverse()
-                  .map((item, i) => (
-                    <div className="timeline-entry" key={i}>
-                      <i className={i === 0 ? 'latest' : ''} />
-                      <div>
-                        <b>{activity(item.message)}</b>
-                        <span>
-                          {date(item.createdAt)}
-                          {item.by?.name ? ` · ${item.by.name}` : ''}
-                        </span>
-                      </div>
-                    </div>
-                  ))}
-              </div>
-            </div>
-          </div>
+          <ComplaintDetails complaint={complaint} canEdit={canEdit} before={before} after={after} />
           <aside className="detail-side">
             <div className="detail-block">
               <small>{t('CURRENT TEAM')}</small>
@@ -281,9 +168,17 @@ export function ComplaintModal({ complaint, user, staff, onClose, onSave }) {
                   </label>
                 )}
                 {resolving && preview && (
-                  <div className="proof-pair">
-                    {complaint.imageUrl && <img src={complaint.imageUrl} alt={t('Before repair')} />}
-                    <img src={preview} alt={t('Repair evidence')} />
+                  <div className="proof-pair repair-preview">
+                    <figure>
+                      <figcaption>{t('Before repair')}</figcaption>
+                      {before.url
+                        ? <img src={before.url} alt={t('Before repair')} />
+                        : <small>{t('Photo unavailable')}</small>}
+                    </figure>
+                    <figure>
+                      <figcaption>{t('After repair')}</figcaption>
+                      <img src={preview} alt={t('Repair evidence')} />
+                    </figure>
                   </div>
                 )}
                 {user.role === 'admin' && (
@@ -294,7 +189,7 @@ export function ComplaintModal({ complaint, user, staff, onClose, onSave }) {
                         value={category}
                         onChange={(e) => {
                           setCategory(e.target.value);
-                          setDepartment(departments[categories.indexOf(e.target.value)]);
+                          setDepartment(departmentFor[e.target.value]);
                           setAssignedTo('');
                         }}
                       >
@@ -349,11 +244,13 @@ export function ComplaintModal({ complaint, user, staff, onClose, onSave }) {
                     </label>
                   </>
                 )}
-                <RepairFinding result={comparison} />
+                {saving && resolving && <p className="analysis-wait" role="status">{t('Comparing photos…')}</p>}
+                <RepairFinding pending result={comparison} />
                 <label>
                   {comparison ? t('Explain what you checked before resolving') : t('Update note')}
                   <textarea
                     rows="3"
+                    required={Boolean(comparison)}
                     value={message}
                     onChange={(e) => setMessage(e.target.value)}
                     placeholder={t('Add a note for the resident')}
@@ -422,6 +319,6 @@ export function ComplaintModal({ complaint, user, staff, onClose, onSave }) {
           </aside>
         </div>
       </section>
-    </div>
+    </dialog>
   );
 }

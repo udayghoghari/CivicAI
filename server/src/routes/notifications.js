@@ -1,14 +1,12 @@
 const router = require('express').Router();
 const Complaint = require('../models/Complaint');
 const User = require('../models/User');
-const { requireAuth } = require('../middleware/auth');
+const { requireAuth, complaintScope } = require('../middleware/auth');
 
 // Use the existing activity log, so changes and alerts are saved together.
 // Recheck current access on every request, including after reassignment.
 async function recent(user) {
-  const scope = user.role === 'admin' ? {} : user.role === 'staff'
-    ? { department: user.department, manualReviewRequired: { $ne: true } }
-    : { citizen: user._id };
+  const scope = complaintScope(user);
   return Complaint.aggregate([
     { $match: scope },
     { $project: { title: 1, reference: 1, updates: 1 } },

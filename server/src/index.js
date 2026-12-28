@@ -1,8 +1,4 @@
 require('dotenv').config();
-if (!process.env.JWT_SECRET || process.env.JWT_SECRET.length < 32 ||
-    process.env.JWT_SECRET === 'replace-with-a-long-random-local-secret') {
-  throw new Error('Set a unique JWT_SECRET of at least 32 characters before starting CivicAI.');
-}
 const path = require('path');
 const express = require('express');
 const cors = require('cors');
@@ -11,9 +7,28 @@ const authRoutes = require('./routes/auth');
 const complaintRoutes = require('./routes/complaints');
 
 const app = express();
+app.disable('x-powered-by');
+app.use((req, res, next) => {
+  res.set({
+    'X-Content-Type-Options': 'nosniff',
+    'X-Frame-Options': 'DENY',
+    'Referrer-Policy': 'strict-origin-when-cross-origin',
+    'Content-Security-Policy': [
+      "default-src 'self'", "object-src 'none'", "base-uri 'none'", "frame-ancestors 'none'",
+      "form-action 'self'", "img-src 'self' data: blob: https://tile.openstreetmap.org",
+      "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+      "font-src 'self' https://fonts.gstatic.com",
+    ].join('; '),
+  });
+  next();
+});
+app.use(['/api', '/uploads'], (_req, res, next) => {
+  res.set('Cache-Control', 'private, no-store');
+  next();
+});
 app.use(cors({ origin: process.env.CLIENT_ORIGIN || 'http://localhost:5173' }));
 app.use(express.json({ limit: '1mb' }));
-app.use('/uploads', express.static(path.join(__dirname, '../uploads')));
+app.use('/uploads', require('./routes/evidence'));
 app.get('/api/health', (_req, res) => {
   const ok = mongoose.connection.readyState === 1;
   res.status(ok ? 200 : 503).json({ ok, service: 'CivicAI API' });
@@ -32,7 +47,7 @@ app.use((error, _req, res, _next) => {
   if (error.type === 'entity.parse.failed' || error.type === 'entity.too.large')
     return res.status(error.status).json({ message: 'Could not complete your request.' });
   if (error.code === 11000) return res.status(409).json({ message: 'That record already exists.' });
-  console.error(error);
+  console.error('Request failed:', error.name);
   res.status(500).json({ message: 'Something went wrong. Please try again.' });
 });
 
@@ -56,5 +71,5 @@ if (require.main === module) {
         console.error(error.code === 'EADDRINUSE' ? `Port ${port} is already in use. Check whether CivicAI is already running.` : error.message);
         process.exit(1);
       }))
-    .catch(error => { console.error('MongoDB connection failed:', error.message); process.exit(1); });
+    .catch(error => { console.error('MongoDB connection failed:', error.name); process.exit(1); });
 }

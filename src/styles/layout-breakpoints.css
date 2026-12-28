@@ -1,0 +1,249 @@
+@media (max-width: 1100px) {
+  .table-head,
+  .table-row {
+    gap: 8px;
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+  .full-table .table-head,
+  .full-table .table-row {
+    grid-template-columns: minmax(145px, 1.7fr) minmax(75px, 0.8fr) minmax(78px, 0.75fr) minmax(
+        76px,
+        0.7fr
+      ) minmax(68px, 0.65fr) 17px;
+  }
+  .full-table .table-head:has(span:nth-child(7)) {
+    grid-template-columns: minmax(130px, 1.55fr) minmax(90px, 0.9fr) minmax(75px, 0.7fr) minmax(
+        76px,
+        0.7fr
+      ) minmax(66px, 0.6fr) 16px;
+  }
+  .table-area {
+    font-size: 9px;
+  }
+  .table-date {
+    font-size: 8px;
+  }
+  .status-badge,
+  .priority-badge {
+    font-size: 7px;
+    padding: 5px 6px;
+  }
+  .auth-layout {
+    grid-template-columns: 1fr 1fr;
+  }
+  .auth-visual {
+    padding-left: 7%;
+    padding-right: 7%;
+  }
+}
+@media (max-width: 820px) {
+  .form-layout {
+    grid-template-columns: minmax(0, 1fr) 210px;
+    gap: 12px;
+  }
+  .form-card {
+    padding: 19px;
+  }
+  .auth-layout {
+    grid-template-columns: 42% 58%;
+  }
+  .auth-visual {
+    padding-left: 8%;
+    padding-right: 8%;
+  }
+  .auth-copy h1 {
+    font-size: 39px;
+  }
+  .full-table {
+    overflow-x: auto;
+  }
+  .full-table .table-head,
+  .full-table .table-row {
+    min-width: 700px;
+  }
+}
+@media (max-width: 620px) {
+  body {
+    min-width: 360px;
+  }
+  .welcome-row {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 13px;
+    margin-bottom: 18px;
+  }
+  .welcome-row h1 {
+    font-size: 24px;
+  }
+  .welcome-row > div > p {
+    font-size: 10px;
+    line-height: 1.55;
+  }
+  .report-button {
+    align-self: flex-start;
+    padding: 9px 11px;
+  }
+  .table-card {
+    overflow-x: auto;
+  }
+  .table-head,
+  .table-row {
+    min-width: 640px;
+  }
+  .table-head {
+    font-size: 7px;
+  }
+  .table-row {
+    min-height: 56px;
+    padding-top: 10px;
+    padding-bottom: 10px;
+  }
+  .issue-glyph {
+    width: 26px;
+    height: 26px;
+  }
+  .issue-text b {
+    font-size: 9px;
+  }
+  .issue-text small {
+    font-size: 7px;
+  }
+  .status-badge,
+  .priority-badge {
+    font-size: 7px;
+  }
+  .filter-bar {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .search-box {
+    width: 100%;
+  }
+  .filter-tabs {
+    justify-content: space-between;
+  }
+  .filter-tabs button {
+    flex: 1;
+    padding-left: 3px;
+    padding-right: 3px;
+  }
+  .full-table .table-head,
+  .full-table .table-row {
+    min-width: 720px;
+  }
+  .form-layout {
+    grid-template-columns: 1fr;
+  }
+  .form-aside {
+    grid-template-columns: 1fr 1fr;
+  }
+  .aside-tip {
+    padding: 14px 12px 0;
+  }
+  .aside-tip h3 {
+    font-size: 14px;
+  }
+  .aside-tip p {
+    font-size: 8px;
+  }
+  .tip-art {
+    height: 84px;
+  }
+  .aside-note {
+    align-items: center;
+  }
+  .form-card {
+    padding: 16px 13px;
+  }
+  .form-card-title h2 {
+    font-size: 12px;
+  }
+  .form-card-title p {
+    font-size: 8px;
+  }
+  .form-two-col {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  .form-actions {
+    padding: 12px 0;
+  }
+  .form-actions .primary-button {
+    font-size: 9px;
+    padding: 9px 11px;
+  }
+  .detail-content {
+    grid-template-columns: 1fr;
+    padding: 12px;
+  }
+  .detail-side {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    align-items: start;
+  }
+  .detail-side > .detail-block {
+    margin: 0;
+  }
+  .edit-controls {
+    grid-column: span 2;
+  }
+  .resident-side-note {
+    grid-column: span 2;
+  }
+  .modal-top {
+    padding: 16px;
+  }
+  .modal-top h2 {
+    font-size: 16px;
+  }
+  .modal-statusline {
+    padding: 9px 16px;
+  }
+  .modal-backdrop {
+    padding: 10px;
+  }
+  .detail-modal {
+    max-height: 94vh;
+  }
+  .detail-two {
+    gap: 6px;
+  }
+  .detail-block {
+    padding: 11px;
+  }
+  .auth-layout {
+    display: block;
+    min-height: 100vh;
+    background: #fff;
+  }
+  .auth-visual {
+    display: none;
+  }
+  .auth-panel {
+    min-height: 100vh;
+    padding: 40px 25px 65px;
+    align-items: center;
+  }
+  .auth-form-wrap {
+    width: min(365px, 100%);
+  }
+  .mobile-brand {
+    display: flex;
+    margin-bottom: 33px;
+  }
+  .mobile-brand strong {
+    color: #1f4d34;
+  }
+  .mobile-brand .brand-mark {
+    width: 31px;
+    height: 31px;
+  }
+  .auth-form-wrap > .eyebrow {
+    font-size: 8px;
+  }
+  .auth-form-wrap h2 {
+    font-size: 25px;
+  }
+}

@@ -1,7 +1,7 @@
+const { categories } = require('../complaintOptions');
 const { chat, model } = require('./localChat');
 const { electricalHazard, priorityFrom } = require('./textCategory');
 
-const categories = ['Roads', 'Waste', 'Water', 'Drainage', 'Streetlights', 'Other'];
 const states = ['issue', 'no_issue', 'private', 'multiple', 'unclear'];
 const priorities = { routine: 'Low', disruption: 'Medium', hazard: 'High' };
 const format = {

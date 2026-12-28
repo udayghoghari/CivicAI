@@ -1,3 +1,4 @@
+const { categories } = require('../complaintOptions');
 const mongoose = require('mongoose');
 
 const complaintSchema = new mongoose.Schema({
@@ -5,7 +6,7 @@ const complaintSchema = new mongoose.Schema({
   citizen: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
   title: { type: String, required: true, trim: true, maxlength: 120 },
   description: { type: String, required: true, trim: true, maxlength: 3000 },
-  category: { type: String, enum: ['Roads', 'Waste', 'Water', 'Drainage', 'Streetlights', 'Other'], default: 'Other' },
+  category: { type: String, enum: categories, default: 'Other' },
   predictedCategory: { type: String, default: '' },
   confidence: { type: Number, default: 0 },
   textReview: {

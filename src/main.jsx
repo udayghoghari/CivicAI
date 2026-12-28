@@ -8,6 +8,9 @@ import './workspace.css';
 import './community.css';
 import './motion.css';
 import './responsive.css';
+import './styles/mobile-dock.css';
+import './styles/report-wizard.css';
+import './styles/analysis.css';
 
 createRoot(document.getElementById('root')).render(
   <React.StrictMode>

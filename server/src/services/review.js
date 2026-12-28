@@ -34,3 +34,4 @@ function reviewReasons(category, prediction, imageCategory, screening) {
 }
 
 module.exports = { reviewReasons };
+
