@@ -1,4 +1,6 @@
 import { useLanguage } from './Language';
+import { useState } from 'react';
+import { QueueFilters, filterQueue } from './components/QueueFilters';
 import { Glyph } from './Workspace';
 import { Icon, initials, locationLabel, repairState, StatusBadge, PriorityBadge } from './ComplaintUI';
 
@@ -17,16 +19,9 @@ export function ComplaintsPage({
 }) {
   const { t } = useLanguage();
 
-  const rank = { High: 3, Medium: 2, Low: 1 };
-  const queue =
-    user.role === 'citizen'
-      ? complaints
-      : [...complaints].sort(
-          (a, b) =>
-            Number(a.status === 'Resolved') - Number(b.status === 'Resolved') ||
-            rank[b.priority] - rank[a.priority] ||
-            b.supportCount - a.supportCount
-        );
+  const [filters, setFilters] = useState({});
+  const personal = user.role === 'citizen';
+  const queue = personal ? complaints : filterQueue(complaints, filters);
   return (
     <>
       <div className="welcome-row compact">
@@ -44,7 +39,7 @@ export function ComplaintsPage({
           <p>
             {user.role === 'citizen'
               ? t('Track every issue you’ve reported in one place.')
-              : t('Review reports, coordinate a response, and keep residents in the loop.')}
+              : t('Review reports, coordinate a response, and keep citizens in the loop.')}
           </p>
         </div>
         {user.role === 'citizen' && (
@@ -68,6 +63,7 @@ export function ComplaintsPage({
           {user.role === 'admin' && (
             <button
               className={reviewOnly ? 'selected' : ''}
+              aria-pressed={reviewOnly}
               onClick={() => {
                 setStatus('Manual review');
               }}
@@ -77,6 +73,7 @@ export function ComplaintsPage({
             <button
               key={item}
               className={!reviewOnly && status === item ? 'selected' : ''}
+              aria-pressed={!reviewOnly && status === item}
               onClick={() => {
                 setStatus(item);
               }}
@@ -86,12 +83,16 @@ export function ComplaintsPage({
           ))}
         </div>
       </div>
+      {!personal && (
+        <QueueFilters admin={user.role === 'admin'} filters={filters} onChange={setFilters}
+          count={loading ? null : queue.length} total={complaints.length} />
+      )}
       <section
         className={user.role === 'citizen' ? 'table-card full-table personal' : 'table-card full-table'}
       >
         <div className="table-head">
           <span>{t('ISSUE')}</span>
-          {user.role !== 'citizen' && <span>{t('RESIDENT')}</span>}
+          {user.role !== 'citizen' && <span>{t('CITIZEN')}</span>}
           <span>{t('AREA')}</span>
           <span>{t('REPORTED')}</span>
           <span>{t('STATUS')}</span>
@@ -99,8 +100,8 @@ export function ComplaintsPage({
           <span />
         </div>
         {loading ? (
-          <div className="empty-row">{t('Loading complaints…')}</div>
-        ) : complaints.length ? (
+          <div className="empty-row" role="status">{t('Loading complaints…')}</div>
+        ) : queue.length ? (
           queue.map((item) => (
             <ComplaintRow
               key={item._id}
@@ -110,12 +111,12 @@ export function ComplaintsPage({
             />
           ))
         ) : (
-          <div className="empty-row">{t('No complaints match this view.')}</div>
+          <div className="empty-row" role="status">{t('No complaints match this view.')}</div>
         )}
       </section>
-      {user.role !== 'citizen' && complaints.length > 0 && (
+      {!personal && !loading && queue.length > 0 && (
         <div className="queue-footnote">
-          <span className="queue-dot" /> {t('Showing')} {complaints.length}{' '}
+          <span className="queue-dot" /> {t('Showing')} {queue.length}{' '}
           {t('complaints · Click a row to review and update')}
         </div>
       )}
@@ -130,20 +131,25 @@ function ComplaintRow({ complaint, open, showCitizen = false }) {
     <button className="table-row" onClick={() => open(complaint)}>
       <div className="issue-cell">
         <span className={`issue-glyph cat-${(complaint.category || 'other').toLowerCase()}`}>
-          <Glyph name={t(complaint.category)} size={19} />
+          <Glyph name={complaint.category} size={19} />
         </span>
         <span className="issue-text">
           <b>{complaint.title}</b>
           <small>
             {complaint.reference} <i /> {t(complaint.category)}
           </small>
+          {showCitizen && !complaint.manualReviewRequired && (
+            <small className="queue-owner">
+              {t(complaint.department)} · {complaint.assignedTo?.name || t('Unassigned')}
+            </small>
+          )}
           <small>
             {complaint.status === 'Resolved'
               ? t(repairState(complaint))
               : complaint.dueAt
                 ? new Date(complaint.dueAt) < new Date()
                   ? t(complaint.escalatedAt ? 'Escalated' : 'Overdue')
-                  : t('Due') + ' ' + date(complaint.dueAt)
+                  : (complaint.warnedAt ? t('Deadline approaching') : t('Due')) + ' · ' + date(complaint.dueAt)
                 : ''}
             {complaint.supportCount > 0 && ' · ' + complaint.supportCount + ' ' + t('supporting')}
             {complaint.manualReviewRequired && (
@@ -155,7 +161,7 @@ function ComplaintRow({ complaint, open, showCitizen = false }) {
       {showCitizen && (
         <div className="resident-cell">
           <span className="mini-avatar">{initials(complaint.citizen?.name || 'C')}</span>
-          {complaint.citizen?.name || t('Resident')}
+          {complaint.citizen?.name || complaint.anonymousAlias || t(complaint.hideIdentity ? 'Anonymous citizen' : 'Citizen')}
         </div>
       )}
       <span className="table-area">

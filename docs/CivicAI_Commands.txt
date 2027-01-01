@@ -1,0 +1,179 @@
+CIVICAI MINI PROJECT - START AND STOP COMMANDS
+================================================
+
+Project folder:
+C:\Projects\CivicAI
+
+BEFORE STARTING
+---------------
+1. Make sure the Windows service "MongoDB Server (MongoDB)" is running.
+   MongoDB is local on this laptop. Do not use Atlas for this setup.
+2. Open PowerShell and move to the CivicAI folder:
+
+   cd "C:\Projects\CivicAI"
+
+NOTE: In PowerShell, use npm.cmd (not npm) to avoid the script execution policy error.
+
+
+LOCAL TEXT AND PHOTO ANALYSIS
+---------------------------------
+npm.cmd run start:lan starts Ollama automatically or reuses it if running.
+No extra terminal is needed for Ollama. For npm.cmd run dev or npm.cmd start,
+open Ollama from the Windows Start menu if it is not already running.
+Optional check while Ollama is running, from the CivicAI folder
+
+   npm.cmd run ai:check
+
+This checks Qwen3-VL 8B with a blank image.
+Only if the model is missing, download it once with
+
+   ollama pull qwen3-vl:8b-instruct
+
+Keep Ollama on 127.0.0.1:11434 with cloud features disabled.
+To release GPU memory after the demo, run
+
+   ollama stop qwen3-vl:8b-instruct
+
+FIRST-TIME SETUP ONLY
+---------------------
+If .env is missing, copy .env.example to .env and follow the README to set
+JWT_SECRET and seven distinct demo passwords. Keep .env private.
+
+Create the demo accounts and sample complaints once with
+
+   npm.cmd run seed
+
+Use the matching password from the local .env file.
+
+Citizen
+   maya@civicai.local     DEMO_MAYA_PASSWORD
+
+Municipal Officer
+   admin@civicai.local    DEMO_ADMIN_PASSWORD
+
+Department Officer
+   roads@civicai.local    DEMO_ROADS_PASSWORD
+   water@civicai.local    DEMO_WATER_PASSWORD
+   waste@civicai.local    DEMO_WASTE_PASSWORD
+   drainage@civicai.local DEMO_DRAINAGE_PASSWORD
+   streetlights@civicai.local  DEMO_STREETLIGHTS_PASSWORD
+
+For an existing database, start MongoDB and add missing officers once with
+
+   npm.cmd run officers
+
+This preserves current accounts, jurisdictions and complaint history.
+Choose Department Officer and the matching category under Explore the demo.
+
+Install the Python ML service dependencies once with
+
+   .\.venv\Scripts\python.exe -m pip install -r ml\requirements.txt
+
+Do not run the seed command every time. It is only needed again if you want to
+reload demo data.
+
+
+NORMAL LOCAL STARTUP (USE CIVICAI ON THIS LAPTOP)
+------------------------------------------------
+Terminal 1 - start the API and website:
+
+   cd "C:\Projects\CivicAI"
+   npm.cmd run dev
+
+Terminal 2 - start the ML category classifier:
+
+   cd "C:\Projects\CivicAI"
+   .\.venv\Scripts\python.exe ml\app.py
+
+Open this address on the same laptop:
+http://127.0.0.1:5173
+
+Python handles text classification and local image-origin screening.
+Qwen reads the complaint and checks the photo separately. The first check
+can take longer while the model loads. If Qwen is unavailable, CivicAI tries
+cached MobileCLIP for the photo. The citizen can edit the report or request
+manual review. Closing the form loses an unsaved draft.
+
+
+SAME-WI-FI DEMO (LET ANOTHER LAPTOP OPEN CIVICAI)
+-------------------------------------------------
+First stop the local development server with Ctrl+C in its terminal.
+Then, in PowerShell:
+
+   cd "C:\Projects\CivicAI"
+   npm.cmd run build
+   npm.cmd run start:lan
+
+Keep MongoDB running. In a second PowerShell window, also start the Python ML
+service and leave it open; it is required for text category suggestions and
+AI-generated-image screening. The LAN command handles Ollama automatically.
+
+   cd "C:\Projects\CivicAI"
+   .\.venv\Scripts\python.exe ml\app.py
+On the host laptop, run:
+
+   ipconfig
+
+Find the Wi-Fi adapter's IPv4 Address. On the other laptop, connected to the
+same Wi-Fi, open:
+
+   http://HOST-IP:5000
+
+Replace HOST-IP with the host laptop's current IPv4 address. The address can
+change when reconnecting to Wi-Fi. The other laptop connects to CivicAI only;
+MongoDB stays on the host laptop and is not exposed to the network.
+
+The college Wi-Fi or Windows Firewall may block connections between laptops.
+
+
+PHONE ACCESS WHEN COLLEGE WI-FI IS LAPTOP-ONLY
+---------------------------------------------
+The laptop can share its college Wi-Fi with your phone using Windows Mobile
+hotspot. This lets the phone use the laptop's network without joining the
+college Wi-Fi directly.
+
+1. On the laptop, open Windows Settings > Network & Internet > Mobile hotspot.
+2. Set "Share my internet connection from" to Wi-Fi and "Share over" to Wi-Fi.
+   Turn Mobile hotspot on.
+3. Connect the phone to the hotspot name and password shown on the laptop.
+4. Stop the local development server with Ctrl+C if it is running, then run:
+
+   cd "C:\Projects\CivicAI"
+   npm.cmd run build
+   npm.cmd run start:lan
+
+Keep this PowerShell window open. In a second PowerShell window, start the ML
+service:
+
+   cd "C:\Projects\CivicAI"
+   .\.venv\Scripts\python.exe ml\app.py
+
+5. On the laptop, run:
+
+   ipconfig
+
+Find the IPv4 Address for the hotspot's "Local Area Connection*" adapter. On
+the phone, open:
+
+   http://HOTSPOT-IP:5000
+
+Replace HOTSPOT-IP with that adapter's IPv4 address. Do not use the laptop's
+college Wi-Fi address (for example, 10.1.5.87); the phone must use the address
+from the laptop hotspot network. The laptop, MongoDB service, LAN server, and
+ML service must stay on while using the AI features. No Atlas account is
+involved.
+
+
+STOPPING CIVICAI
+----------------
+Press Ctrl+C in every terminal running CivicAI or the ML classifier.
+The MongoDB Windows service stays running so other projects can use it.
+Stop MongoDB separately from the Windows Services app only when you no longer
+need the database. When finished with phone access, also turn Windows Mobile
+hotspot off in Settings > Network & Internet > Mobile hotspot.
+
+
+POWERSHELL REMINDER
+------------------
+If "npm" is blocked because PowerShell scripts are disabled, use "npm.cmd"
+exactly as shown above. Do not change the PowerShell execution policy.

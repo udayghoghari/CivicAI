@@ -1,0 +1,68 @@
+.queue-filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
+  align-items: end;
+  gap: 12px;
+  margin: 0 0 16px;
+  padding: 16px;
+  background: #fff;
+  border: 1px solid #dfe9e2;
+  border-radius: 12px;
+}
+.queue-filters label, .queue-filters > div, .route-preview {
+  display: grid;
+  min-width: 0;
+  gap: 6px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: #355846;
+}
+.queue-filters select, .queue-filters button, .route-preview button {
+  min-width: 0;
+  width: 100%;
+  min-height: 44px;
+  margin: 0;
+  padding: 8px;
+  border-radius: 8px;
+  font: inherit;
+}
+.queue-filters select {
+  background: white;
+  border: 1px solid #cbdad1;
+  color: #183f2f;
+}
+.queue-filters button, .route-preview button {
+  background: #e5f4eb;
+  color: #115337;
+  border: 1px solid #bddac9;
+  white-space: normal;
+  font-weight: 650;
+}
+.queue-filters button:disabled, .edit-controls .save-update:disabled {
+  opacity: .6;
+  cursor: default;
+}
+.queue-filters button:enabled:hover, .route-preview button:hover { background: #cdebd9; }
+.route-preview {
+  overflow-wrap: anywhere;
+  background: #f1f8f3;
+  margin-bottom: 12px;
+  border-left: 3px solid #46976b;
+  border-radius: 6px;
+  padding: 10px;
+}
+.desk .issue-text small.queue-owner {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  color: #34634c;
+  font-size: 12px;
+}
+@media (max-width: 560px) {
+  .queue-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 10px; gap: 10px; }
+  .queue-filters > div:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+  }
+  .queue-filters select { text-overflow: ellipsis; }
+}

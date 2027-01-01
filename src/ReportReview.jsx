@@ -59,7 +59,7 @@ export function ReviewChoice({ result, selected, choose, edit, confirm }) {
     >
       <h2 id="choice-title">{t('Check your report')}</h2>
       <p id="choice-info">
-        {t('Nothing has been submitted. You can edit your report or ask an admin to check it.')}
+        {t('Nothing has been submitted. You can edit your report or ask a Municipal Officer to check it.')}
       </p>
       <CategoryOptions
         selected={selected}

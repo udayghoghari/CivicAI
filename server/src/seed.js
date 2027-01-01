@@ -1,5 +1,6 @@
 require('dotenv').config();
 const { departmentFor } = require('./complaintOptions');
+const officerNames = require('../../shared/demoOfficers.json');
 const mongoose = require('mongoose');
 const bcrypt = require('bcryptjs');
 const User = require('./models/User');
@@ -8,28 +9,46 @@ const Complaint = require('./models/Complaint');
 async function seed() {
   await mongoose.connect(process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/civicai');
   const accounts = [
-    { name: 'CivicAI Administrator', email: 'admin@civicai.local', role: 'admin' },
-    { name: 'Roads Department', email: 'roads@civicai.local', role: 'staff', department: departmentFor.Roads },
-    { name: 'Water Department', email: 'water@civicai.local', role: 'staff', department: departmentFor.Water },
-    { name: 'Sanitation Department', email: 'waste@civicai.local', role: 'staff', department: departmentFor.Waste }
+    { name: 'CivicAI Municipal Officer', email: 'admin@civicai.local', role: 'admin' },
+    ...Object.entries(officerNames).map(([category, name]) => ({
+      name, email: category.toLowerCase() + '@civicai.local',
+      role: 'staff', department: departmentFor[category],
+    })),
   ];
   accounts.push({ name: 'Maya Sharma', email: 'maya@civicai.local', role: 'citizen', city: 'Pune', area: 'Kothrud' });
-  const passwords = accounts.map(account => process.env['DEMO_' + account.email.split('@')[0].toUpperCase() + '_PASSWORD']);
-  if (new Set(passwords).size !== accounts.length ||
+  const officersOnly = process.argv.includes('--officers-only');
+  // An upgrade must never change an existing officer's credentials or coverage.
+  const existing = await User.find({ email: { $in: accounts.map(a => a.email) } });
+  const byEmail = new Map(existing.map(user => [user.email, user]));
+  for (const account of accounts) {
+    if (officersOnly && account.role !== 'staff') continue;
+    const user = byEmail.get(account.email);
+    if (user && (user.role !== account.role || (account.role === 'staff' && user.department !== account.department)))
+      throw new Error('Check the role and department for ' + account.email + ' before setup.');
+  }
+  const targets = officersOnly
+    ? accounts.filter(a => a.role === 'staff' && !byEmail.has(a.email))
+    : accounts;
+  const passwords = targets.map(account => process.env['DEMO_' + account.email.split('@')[0].toUpperCase() + '_PASSWORD']);
+  const configured = accounts.map(a => process.env['DEMO_' + a.email.split('@')[0].toUpperCase() + '_PASSWORD']).filter(Boolean);
+  if (new Set(configured).size !== configured.length ||
       passwords.some(p => !p || p.trim().length < 16 || Buffer.byteLength(p) > 72))
     throw new Error('Set distinct DEMO_*_PASSWORD values in .env (16 to 72 ASCII characters).');
   const users = {};
-  for (const [i, account] of accounts.entries()) {
-    let user = await User.findOne({ email: account.email });
+  for (const [i, account] of targets.entries()) {
+    let user = byEmail.get(account.email);
     if (!user) {
       user = await User.create({ ...account, password: await bcrypt.hash(passwords[i], 10) });
-    } else if (user.role !== account.role) {
-      throw new Error('Unexpected role for a demo address. Check local accounts.');
     } else if (await bcrypt.compare('CivicAI123!', user.password)) {
       user.password = await bcrypt.hash(passwords[i], 10);
       await user.save();
     }
     users[account.email] = user;
+  }
+  if (officersOnly) {
+    console.log('Officer accounts added:', targets.length, '· Existing accounts and complaints unchanged.');
+    await mongoose.disconnect();
+    return;
   }
   const resident = users['maya@civicai.local'];
 

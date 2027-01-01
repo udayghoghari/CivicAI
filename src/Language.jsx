@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import messages from './translations.json';
 import places from './places.json';
+import { previousMessages } from './roles';
 
 const Language = createContext(null);
 const names = { en: 'English', hi: 'हिन्दी', mr: 'मराठी' };
@@ -17,6 +18,7 @@ export function LanguageProvider({ children }) {
   }, [language]);
   const value = useMemo(() => {
     function t(key) {
+      if (key === 'Admin Review') key = 'Municipal Officer review';
       if (language === 'en' || !key) return key;
       if (/^Sector \d+$/.test(key)) return t('Sector') + key.slice(6);
       const id = key.toLowerCase();
@@ -33,30 +35,34 @@ export function LanguageProvider({ children }) {
         ? new Date(day).toLocaleDateString(locale, { day: 'numeric', month: 'short', year: 'numeric' })
         : '—';
     function activity(message) {
-      if (!message || language === 'en') return message;
-      const review = 'Report submitted and sent to admin for manual review: ';
-      if (message.startsWith(review))
+      if (!message) return message;
+      if (t(message) !== message) return t(message);
+      const review = [
+        'Report submitted and sent to admin for manual review: ',
+        'Report submitted and sent to the Municipal Officer for manual review: ',
+      ].find(prefix => message.startsWith(prefix));
+      if (review)
         return (
-          t('Submitted for admin review') +
+          t('Submitted for Municipal Officer review') +
           ' · ' +
           message.slice(review.length, -1).split('; ').map(t).join(' · ')
         );
-      // Translate known system entries and preserve the appended resident or staff note.
+      // Translate known entries and preserve any appended note.
       const parts = [];
       let rest = message;
       while (rest) {
         const end = rest.indexOf('. ');
         const sentence = end < 0 ? rest : rest.slice(0, end + 1);
-        let translated = t(sentence);
+        let translated = t(previousMessages.get(sentence) || sentence);
         const action = [
           'Status set to',
           'Priority changed to',
           'Category changed to',
           'Assigned to',
         ].find((prefix) => sentence.startsWith(prefix + ' '));
-        if (action && sentence.endsWith('.'))
+        if (action && sentence.endsWith('.') && language !== 'en')
           translated = t(action) + ' · ' + t(sentence.slice(action.length + 1, -1));
-        if (translated === sentence) {
+        if (translated === sentence && !action && !Object.hasOwn(messages, sentence.toLowerCase())) {
           parts.push(rest);
           break;
         }

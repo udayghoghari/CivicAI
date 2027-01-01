@@ -32,6 +32,7 @@ const complaintSchema = new mongoose.Schema({
   },
   imageCategory: {
     subject: String,
+    secondaryCategory: { type: String, enum: categories },
     category: { type: String, default: '' },
     scene: { type: String, default: '' },
     evidence: { type: String, enum: ['clear', 'uncertain'] },
@@ -40,9 +41,15 @@ const complaintSchema = new mongoose.Schema({
     model: { type: String, default: '' },
     note: { type: String, default: '' }
   },
+  publicName: String,
+  publicLocality: String,
+  anonymousAlias: String,
+  hideIdentity: { type: Boolean, default: false },
   shareTitle: { type: Boolean, default: false },
   supporters: [{ type: mongoose.Schema.Types.ObjectId, ref: 'User' }],
+  deadlineStartedAt: Date,
   dueAt: Date,
+  warnedAt: Date,
   escalatedAt: Date,
   resolutionPhoto: String,
   repairReview: {
@@ -51,6 +58,7 @@ const complaintSchema = new mongoose.Schema({
     checkedAt: Date,
     staffNote: String
   },
+  resolvedAt: Date,
   confirmedAt: Date,
   manualReviewRequired: { type: Boolean, default: false },
   manualReviewReason: { type: String, default: '' },
@@ -58,7 +66,7 @@ const complaintSchema = new mongoose.Schema({
   status: { type: String, enum: ['Pending', 'In Progress', 'Resolved'], default: 'Pending' },
   department: { type: String, default: 'General Services' },
   assignedTo: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
-  updates: [{ message: String, by: { type: mongoose.Schema.Types.ObjectId, ref: 'User' }, createdAt: { type: Date, default: Date.now } }]
+  updates: [{ communityEvent: String, message: String, by: { type: mongoose.Schema.Types.ObjectId, ref: 'User' }, createdAt: { type: Date, default: Date.now } }]
 }, { timestamps: true, optimisticConcurrency: true });
 
 complaintSchema.index({ escalatedAt: 1, dueAt: 1 });

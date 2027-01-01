@@ -1,4 +1,6 @@
 const router = require('express').Router();
+const { randomInt } = require('node:crypto');
+const { subscriptionsForSave, datedSubscriptions } = require('../services/subscriptions');
 const bcrypt = require('bcryptjs');
 const User = require('../models/User');
 const { requireAuth, makeToken } = require('../middleware/auth');
@@ -22,7 +24,11 @@ function throttle(limit) {
 }
 const reserved = email => email.trim().toLowerCase().endsWith('@civicai.local');
 function safeUser(user) {
-  return { id: user._id, name: user.name, email: user.email, role: user.role, department: user.department, phone: user.phone, city: user.city, area: user.area, sector: user.sector };
+  const privacy = user.role === 'citizen'
+    ? { areaAlerts: user.areaAlerts, subscriptions: user.subscriptions.map(({ city, area, sectors }) => ({ city, area, sectors })),
+        showName: user.showName, showLocality: user.showLocality, anonymousMode: user.anonymousMode, anonymousAlias: user.anonymousAlias }
+    : {};
+  return { ...(user.role === 'staff' && { jurisdiction: user.jurisdiction }), ...privacy, id: user._id, name: user.name, email: user.email, role: user.role, department: user.department, phone: user.phone, city: user.city, area: user.area, sector: user.sector };
 }
 
 router.post('/register', throttle(10), async (req, res, next) => {
@@ -68,11 +74,43 @@ router.patch('/profile', requireAuth, async (req, res, next) => {
     req.user.email = normalizedEmail;
     req.user.phone = String(phone || '').trim().slice(0, 30);
     if (req.user.role === 'citizen') {
+      const mode = req.body.areaAlerts ?? req.user.areaAlerts;
+      if (!['all', 'urgent', 'off'].includes(mode))
+        return res.status(400).json({ message: 'Choose a valid area alert setting.' });
+      const restarting = req.user.areaAlerts === 'off' && mode !== 'off';
+      req.user.areaAlerts = mode;
+      if (req.body.subscriptions !== undefined || restarting) {
+        const subscriptions = subscriptionsForSave(req.body.subscriptions === undefined ? req.user.subscriptions : req.body.subscriptions);
+        if (!subscriptions) return res.status(400).json({
+          message: 'Check each area and list its sectors together without repeating the area.',
+        });
+        req.user.subscriptions = datedSubscriptions(subscriptions, req.user.subscriptions, restarting);
+      }
+      if (typeof req.body.anonymousMode === 'boolean') {
+        req.user.anonymousMode = req.body.anonymousMode;
+        if (req.user.anonymousMode && !req.user.anonymousAlias) {
+          req.user.anonymousAlias = 'Anonymous' + randomInt(100000, 1000000);
+        }
+      }
+      // Turning off anonymous mode does not automatically opt back into sharing.
+      for (const key of ['showName', 'showLocality']) {
+        if (req.user.anonymousMode) req.user[key] = false;
+        else if (typeof req.body[key] === 'boolean') req.user[key] = req.body[key];
+      }
       req.user.city = String(city || '').trim().slice(0, 100);
       req.user.area = String(area || '').trim().slice(0, 100);
       req.user.sector = String(sector || '').trim().slice(0, 100);
     }
-    await req.user.save();
+    // The unique index prevents two citizens from receiving the same alias.
+    for (let attempt = 0; ; attempt++) {
+      try {
+        await req.user.save();
+        break;
+      } catch (error) {
+        if (error.code !== 11000 || !error.keyPattern?.anonymousAlias || attempt >= 3) throw error;
+        req.user.anonymousAlias = 'Anonymous' + randomInt(100000, 1000000);
+      }
+    }
     res.json({ user: safeUser(req.user) });
   } catch (error) { next(error); }
 });

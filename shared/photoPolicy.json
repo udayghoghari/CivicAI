@@ -1,0 +1,5 @@
+{
+  "types": ["image/jpeg", "image/png", "image/webp"],
+  "maxBytes": 10485760,
+  "maxPixels": 64000000
+}

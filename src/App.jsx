@@ -37,10 +37,11 @@ export default function App() {
     ? 'dashboard' : requested;
   const [complaints, setComplaints] = useState([]);
   const [stats, setStats] = useState(null);
-  const [staff, setStaff] = useState([]);
   const [loading, setLoading] = useState(false);
   const [loadedView, setLoadedView] = useState('');
   const [toast, setToast] = useState('');
+  const toastTimer = useRef();
+  useEffect(() => () => window.clearTimeout(toastTimer.current), []);
   const [error, setError] = useState('');
   const [query, setQuery] = useState('');
   const status = new URLSearchParams(location.search).get('status');
@@ -80,7 +81,8 @@ export default function App() {
   }, [detailId]);
   const notify = (message) => {
     setToast(t(message));
-    window.setTimeout(() => setToast(''), 3200);
+    window.clearTimeout(toastTimer.current);
+    toastTimer.current = window.setTimeout(() => setToast(''), 4000);
   };
   const load = async (background = false) => {
     const current = ++generation.current;
@@ -98,15 +100,10 @@ export default function App() {
       if (current !== generation.current) return;
       setComplaints(list.complaints || []);
       if (dashboard) setStats(dashboard.stats);
-      if (user.role === 'admin') {
-        const team = await request('/complaints/staff');
-        if (current === generation.current) setStaff(team.staff || []);
-      }
     } catch (e) {
       if (current !== generation.current) return;
       setComplaints([]);
       setStats(null);
-      setStaff([]);
       setError(e.message);
     } finally {
       if (current === generation.current) {
@@ -136,7 +133,6 @@ export default function App() {
     generation.current++;
     setComplaints([]);
     setStats(null);
-    setStaff([]);
     setQuery('');
     setError('');
     setToast('');
@@ -157,17 +153,24 @@ export default function App() {
     navigateScreen('complaints', status);
   };
   const saveProfile = async (profile) => {
+    setError('');
     try {
       const result = await request('/auth/profile', { method: 'PATCH', body: JSON.stringify(profile) });
       setUser(result.user);
       sessionStorage.setItem('civicai_user', JSON.stringify(result.user));
       notify('Profile saved');
+      return result.user;
     } catch (e) {
       setError(e.message);
     }
   };
   const openComplaint = (complaint) => {
-    setActiveComplaint(complaint);
+    if (complaint.community) {
+      navigate(screenPaths.community, { state: { communityReference: complaint.reference } });
+      return;
+    }
+    // Only the Municipal Officer detail endpoint includes reporter contact details.
+    if (user.role === 'citizen') setActiveComplaint(complaint);
     navigate(location.pathname + location.search, { state: { complaintId: complaint._id } });
   };
 
@@ -230,9 +233,9 @@ export default function App() {
         ) : screen === 'map' ? (
           <ComplaintMap user={user} complaints={complaints} loading={pending} open={openComplaint} />
         ) : screen === 'community' && user.role === 'citizen' ? (
-          <Community />
+          <Community key={location.key} reference={location.state?.communityReference} />
         ) : screen === 'new' && user.role === 'citizen' ? (
-          <NewComplaint
+          <NewComplaint user={user}
             onSupported={() => {
               navigateScreen('community');
               notify(t('Supported'));
@@ -241,7 +244,7 @@ export default function App() {
               showComplaints();
               notify(
                 result.manualReviewRequired
-                  ? t('Submitted for admin review')
+                  ? t('Submitted for Municipal Officer review')
                   : t('Sent to') + ' ' + t(result.department)
               );
             }}
@@ -276,13 +279,12 @@ export default function App() {
         <ComplaintModal
           complaint={activeComplaint}
           user={user}
-          staff={staff}
           onClose={() => navigate(-1)}
           onSave={updateComplaint}
         />
       )}
       {toast && (
-        <div className="toast">
+          <div className="toast" role="status" aria-atomic="true">
           <span className="toast-check">
             <Icon name="check" size={14} />
           </span>

@@ -63,6 +63,11 @@
     animation: page-enter 185ms var(--ease-out);
   }
   .metric,
+  .mobile-dock button,
+  .filter-tabs button,
+  .vote,
+  .inbox-filters button,
+  .modal-close,
   .desk-link,
   .desk-control,
   .desk-account,
@@ -76,6 +81,11 @@
   }
   :is(
       .metric,
+      .mobile-dock button,
+      .filter-tabs button,
+      .vote,
+      .inbox-filters button,
+      .modal-close,
       .desk-link,
       .desk-control,
       .desk-account,
@@ -86,8 +96,19 @@
     transition-duration: 70ms;
   }
   .metric-icon,
+  .mobile-dock svg,
   .primary-button svg {
     transition: translate 180ms var(--ease-out);
+  }
+  .mobile-dock button[aria-current] svg { translate: 0 -2px; }
+  .vote-saved, .report-deadline, .repair-finding {
+    animation: page-enter 180ms var(--ease-out);
+  }
+  @media (max-width: 600px) {
+    .detail-modal { animation: mobile-sheet-enter 240ms var(--ease-out); }
+    @keyframes mobile-sheet-enter {
+      from { translate: 0 36px; opacity: .5; }
+    }
   }
   @media (hover: hover) {
     .metric:hover .metric-icon {
@@ -111,7 +132,9 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .toast {
+  #root *, #root *::before, #root *::after {
     animation: none;
+    transition: none;
+    scroll-behavior: auto;
   }
 }

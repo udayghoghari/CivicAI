@@ -1,0 +1,44 @@
+.area-subscriptions { min-width: 0; border-top: 1px solid #dbe6df; padding-top: 18px; }
+.area-subscriptions h2 { font-size: 18px; margin: 0; }
+.area-subscriptions p, .area-subscriptions small { color: #4d655b; line-height: 1.55; }
+.area-subscriptions p { font-size: 14px; margin: 6px 0 14px; }
+.follow-area {
+  min-width: 0;
+  margin: 14px 0;
+  padding: 14px;
+  border-radius: 14px;
+  border: 1px solid #cbded4;
+  background: #f6faf8;
+}
+.follow-area legend { font-weight: 700; color: #14513b; padding: 0 6px; }
+.follow-area label, .follow-area select, .follow-area input { min-width: 0; max-width: 100%; }
+.follow-area .form-two-col { grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px),1fr)); }
+.follow-area .area-range, .sector-grid { display: grid; gap: 6px; margin: 12px 0; }
+.area-range { grid-template-columns: repeat(auto-fit, minmax(min(100%,120px),1fr)); }
+.sector-grid { grid-template-columns: repeat(auto-fill, minmax(42px,1fr)); }
+.follow-area button { min-height: 42px; border: 1px solid #b5d3c6; color: #164d39; background: white; border-radius: 10px; font: inherit; font-size: 14px; cursor: pointer; }
+.follow-area button[aria-pressed=true] { background: #076049; border-color: #076049; color: white; font-weight: 700; }
+.follow-area button:disabled { opacity: .58; cursor: default; }
+.follow-area button:focus-visible { outline: 3px solid #157757; outline-offset: 2px; }
+.follow-area > label, .follow-area > label small { display: block; }
+.follow-area .remove-area { display: block; margin-top: 6px; background: transparent; border: none; color: #9a362a; padding: 0; }
+
+.jurisdiction.form-card {
+  margin-top: 20px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  overflow-wrap: anywhere;
+}
+.jurisdiction h2, .jurisdiction ul { margin: 0; }
+.jurisdiction form > fieldset {
+  display: grid;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.jurisdiction label { display: grid; gap: 6px; min-width: 0; }
+.jurisdiction select { width: 100%; min-width: 0; }
+.jurisdiction .primary-button { justify-self: start; }

@@ -1,6 +1,7 @@
 import { useLanguage } from '../Language';
 import { Icon, locationLabel, repairState } from '../ComplaintUI';
 import { AIReview } from './AIReview';
+import { ActivityTimeline } from './ActivityTimeline';
 
 const repairLabels = {
   fixed: 'The photos appear to show a repair at the same spot.',
@@ -42,7 +43,7 @@ export function RepairFinding({ result, note, checkedAt, pending = false }) {
 }
 
 export function ComplaintDetails({ complaint, canEdit, before, after }) {
-  const { t, place, date, activity } = useLanguage();
+  const { t, place } = useLanguage();
   return (
     <div className="detail-main">
       <div className="detail-block">
@@ -77,7 +78,11 @@ export function ComplaintDetails({ complaint, canEdit, before, after }) {
         </div>
         <div className="detail-block">
           <small>{t('REPORTED BY')}</small>
-          <p>{complaint.citizen?.name || t('You')}</p>
+          <p>{complaint.citizen?.name || complaint.anonymousAlias || t(complaint.hideIdentity ? 'Anonymous citizen' : canEdit ? 'Citizen' : 'You')}</p>
+          {complaint.citizen?.email && <p style={{ overflowWrap: 'anywhere' }}>{complaint.citizen.email}</p>}
+          {complaint.citizen?.phone && <p>{complaint.citizen.phone}</p>}
+          {complaint.hideIdentity && complaint.citizen && <p>{complaint.anonymousAlias || t('Identity hidden from Department Officers')}</p>}
+          {!canEdit && <p>{t(complaint.shareTitle ? 'Community sharing on' : 'Hidden from the community list')}</p>}
         </div>
       </div>
       <AIReview saved selected={complaint.category}
@@ -95,7 +100,7 @@ export function ComplaintDetails({ complaint, canEdit, before, after }) {
               <figure>
                 <figcaption>{t('Before repair')}</figcaption>
                 <a target="_blank" rel="noreferrer" href={before.url}>
-                  <img src={before.url} alt={t('Resident-submitted evidence')} />
+                  <img src={before.url} alt={t('Citizen-submitted evidence')} />
                 </a>
               </figure>
             )}
@@ -115,34 +120,7 @@ export function ComplaintDetails({ complaint, canEdit, before, after }) {
           {complaint.status === 'Resolved' && <p>{t(repairState(complaint))}</p>}
         </section>
       )}
-      <div className="detail-block">
-        <small>{t('ACTIVITY')}</small>
-        <div className="timeline">
-          <div className="timeline-line" />
-          <div className="timeline-entry">
-            <i />
-            <div>
-              <b>{t('Report submitted')}</b>
-              <span>{date(complaint.createdAt)}</span>
-            </div>
-          </div>
-          {(complaint.updates || [])
-            .slice()
-            .reverse()
-            .map((item, i) => (
-              <div className="timeline-entry" key={i}>
-                <i className={i === 0 ? 'latest' : ''} />
-                <div>
-                  <b>{activity(item.message)}</b>
-                  <span>
-                    {date(item.createdAt)}
-                    {item.by?.name ? ` · ${item.by.name}` : ''}
-                  </span>
-                </div>
-              </div>
-            ))}
-        </div>
-      </div>
+      <ActivityTimeline complaint={complaint} />
     </div>
   );
 }

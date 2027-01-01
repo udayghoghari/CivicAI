@@ -2,6 +2,16 @@
   "Roads": {
     "terms": [
       "pothole",
+      "pot hols",
+      "paving slabs",
+      "paving slab",
+      "cracked footpath",
+      "सड़क पर दरारें",
+      "सड़क पर जगह जगह दरारें",
+      "सड़क में दरारें",
+      "रस्त्यावर भेगा",
+      "रस्त्याला भेगा",
+      "डांबरी रस्ता",
       "potholes",
       "pot hole",
       "pot holes",
@@ -80,6 +90,11 @@
   "Waste": {
     "terms": [
       "garbage",
+      "refuse bags",
+      "refuse collection",
+      "dustbins",
+      "littering",
+      "कचऱ्याच्या पिशव्या",
       "garbge",
       "garbag",
       "garbaj",
@@ -115,7 +130,6 @@
       "कचरा कुंडी",
       "कचराकुंडी",
       "कूड़ा",
-      "कूड़ा",
       "कचरा गाडी",
       "कुडा",
       "कूड़ेदान",
@@ -144,6 +158,14 @@
   "Water": {
     "terms": [
       "water supply",
+      "watr suply",
+      "water suply",
+      "watr supply",
+      "watter supply",
+      "watter suplly",
+      "dry taps",
+      "taps",
+      "नलों",
       "leaking pipe",
       "watr nt",
       "paani nhi",
@@ -226,6 +248,9 @@
   "Drainage": {
     "terms": [
       "drain",
+      "stormwater drain",
+      "सीवर का ढक्कन",
+      "गटाराचे झाकण",
       "drainag",
       "drains",
       "drainage",
@@ -309,6 +334,13 @@
   "Streetlights": {
     "terms": [
       "streetlight",
+      "street lamps",
+      "street lites",
+      "strret lite",
+      "lamp posts",
+      "गली की बत्ती",
+      "गली की लाइट",
+      "रस्त्यावरील दिवा",
       "stret lite",
       "streetlights",
       "street light",
@@ -375,6 +407,10 @@
   "Other": {
     "terms": [
       "park bench",
+      "play equipment",
+      "garden slide",
+      "झूला",
+      "घसरगुंडी",
       "bench",
       "park fence",
       "playground",

@@ -40,6 +40,11 @@ class ComplaintLanguages(unittest.TestCase):
                 with self.subTest(text=text):
                     self.assertEqual(self.predict(text)["category"], expected)
 
+    def test_invalid_input(self):
+        for payload in (["road"], {"text": None}, {"text": ["road"]}, {"text": "  "}):
+            with self.subTest(payload=payload):
+                self.assertEqual(self.client.post("/predict", json=payload).status_code, 400)
+
     def test_mixed_script(self):
         self.assertEqual(self.predict("school जवळ खड्डा आहे")["category"], "Roads")
         self.assertEqual(self.predict("market में कचरा पड़ा है")["category"], "Waste")

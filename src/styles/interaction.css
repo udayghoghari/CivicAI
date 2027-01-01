@@ -1,0 +1,108 @@
+/* Shared controls across the three workspaces and native dialogs. */
+:root {
+  --muted: #526a61;
+  --focus-ring: #005f49;
+}
+.skip-content {
+  position: fixed;
+  inset: 8px auto auto 8px;
+  z-index: 40;
+  background: white;
+  color: var(--green-dark);
+  font-weight: 700;
+  padding: 12px 18px;
+  border-radius: 10px;
+}
+.skip-content:not(:focus) { clip-path: inset(50%); pointer-events: none; }
+#root :is(button, a, input, select, textarea, [tabindex="0"]):focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+#root :is(.desk-link, .table-row, .metric, .recent-entry, .inbox-item, .map-list button):focus-visible {
+  outline-offset: -4px;
+}
+.desk-link:not([aria-current]) { --focus-ring: #fff; }
+#root :is(.input-wrap, .search-box, .desk-search):has(input:focus-visible) {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+#root :is(.input-wrap, .search-box, .desk-search) input:focus-visible,
+#workspace-content:focus { outline: none; }
+#root .desk-page :is(button, input, select, textarea, a) { scroll-margin-block: 100px; }
+.detail-modal :is(button, input, textarea, select) { scroll-margin-block: 96px 24px; }
+#root .input-wrap:has(.show-password) input { padding-right: 8px; }
+.auth-form .show-password {
+  position: static;
+  flex: none;
+  min-height: 42px;
+  min-width: 48px;
+  padding-inline: 8px;
+  border-radius: 7px;
+}
+.auth-form input::placeholder, .desk input::placeholder, .desk textarea::placeholder {
+  color: #61736e;
+  opacity: 1;
+}
+.desk .filter-tabs button, .desk .vote, .desk .outline-button,
+.account-panel button, .language-picker select, .auth-switch button {
+  min-height: 44px;
+  height: auto;
+  line-height: 1.4;
+}
+.desk .filter-tabs button.selected { color: var(--green-dark); }
+.desk .filter-tabs button { white-space: normal; }
+.desk .desk-control, .desk .desk-account { min-width: 44px; min-height: 44px; }
+.desk .desk-tools .language-picker select { min-height: 44px; }
+.desk-title .home-label { display: none; }
+@media (max-width: 365px) {
+  .desk-title:has(.home-label) .page-label { display: none; }
+  .desk-title .home-label { display: inline; }
+}
+.desk .account-panel { max-height: calc(100dvh - 82px); overflow-y: auto; }
+.toast {
+  max-width: min(440px, calc(100vw - 32px));
+  overflow-wrap: anywhere;
+  pointer-events: none;
+  line-height: 1.5;
+}
+.toast-check { flex: none; }
+.detail-modal .modal-top p, .detail-modal .detail-block > small {
+  font-size: 12px;
+  line-height: 1.5;
+}
+.detail-modal .edit-controls label { font-size: 14px; line-height: 1.5; }
+.detail-modal .edit-controls select { min-height: 44px; }
+@media (max-width: 900px) {
+  .desk .desk-search input, .desk .queue-filters select, .desk .report-filters select,
+  .activity-heading select, .auth-form .input-wrap input { font-size: 16px; }
+  .desk .desk-top .desk-search.expanded { margin: 0; }
+  .desk .desk-top .mobile-search { min-width: 44px; }
+  .desk .desk-title { line-height: 1.25; }
+  .desk .desk-page { padding-inline: max(var(--gutter), env(safe-area-inset-left)) max(var(--gutter), env(safe-area-inset-right)); }
+  .mobile-dock { padding-inline: max(4px, env(safe-area-inset-left)) max(4px, env(safe-area-inset-right)); }
+  .toast { right: 16px; }
+}
+@media (max-width: 600px) {
+  .modal-backdrop { padding: 0; align-items: end; }
+  .modal-backdrop .detail-modal {
+    width: 100%;
+    max-height: 94dvh;
+    border-radius: 20px 20px 0 0;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .detail-modal .modal-top { gap: 8px; }
+  .detail-modal .modal-close { border-radius: 50%; background: #edf5f1; color: #174735; }
+  .detail-modal .edit-controls :is(input[type=file], select, textarea) { width: 100%; min-width: 0; }
+  .detail-modal .edit-controls input[type=file]::file-selector-button {
+    background: #e7f4ec;
+    color: #174735;
+    border: 0;
+    border-radius: 8px;
+    min-height: 44px;
+    padding-inline: 10px;
+  }
+}
+@media (forced-colors: active) {
+  #root { --focus-ring: Highlight; }
+  #root :is([aria-current], [aria-pressed=true]) { border: 2px solid Highlight; }
+}

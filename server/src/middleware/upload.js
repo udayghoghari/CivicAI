@@ -4,14 +4,15 @@ const fs = require('fs');
 const { cleanPhoto } = require('../services/photos');
 const { randomBytes } = require('node:crypto');
 const { photoHash } = require('../services/community');
+const { types, maxBytes } = require('../../../shared/photoPolicy.json');
 
 const uploadDir = path.join(__dirname, '../../uploads');
 fs.mkdirSync(uploadDir, { recursive: true });
 const upload = multer({
   storage: multer.memoryStorage(),
-  limits: { fileSize: 10 * 1024 * 1024, files: 1, fields: 40, fieldSize: 32768 },
+  limits: { fileSize: maxBytes, files: 1, fields: 40, fieldSize: 32768 },
   fileFilter: (_req, file, cb) =>
-    cb(null, ['image/jpeg', 'image/png', 'image/webp'].includes(file.mimetype)),
+    cb(null, types.includes(file.mimetype)),
 });
 
 async function preparePhoto(file) {

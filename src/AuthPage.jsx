@@ -1,3 +1,6 @@
+import officerNames from '../shared/demoOfficers.json';
+import { departmentFor } from './complaintOptions';
+import { roleNames } from './roles';
 import { useLanguage, LanguagePicker } from './Language';
 import { Glyph } from './Workspace';
 import { Brand, Waterfront } from './City';
@@ -20,6 +23,7 @@ export function AuthPage({ onAuth }) {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  const [officerCategory, setOfficerCategory] = useState('Roads');
   const [demoRole, setDemoRole] = useState('admin');
   const change = (event) => {
     const { name, value } = event.target;
@@ -55,7 +59,7 @@ export function AuthPage({ onAuth }) {
     }
     const emails = {
       admin: 'admin@civicai.local',
-      staff: 'roads@civicai.local',
+      staff: officerCategory.toLowerCase() + '@civicai.local',
       citizen: 'maya@civicai.local',
     };
     setBusy(true);
@@ -107,7 +111,7 @@ export function AuthPage({ onAuth }) {
               ? t('Sign in to pick up where you left off.')
               : t('Create an account to start making a difference.')}
           </p>
-          {error && <div className="auth-error">{t(error)}</div>}
+          {error && <div className="auth-error" role="alert">{t(error)}</div>}
           <form onSubmit={submit} className="auth-form">
             {mode === 'register' && (
               <>
@@ -141,13 +145,14 @@ export function AuthPage({ onAuth }) {
                 />
               </div>
             </label>
-            <label>
-              {t('Password')}
+            <div>
+              <label htmlFor="auth-password">{t('Password')}</label>
               <div className="input-wrap">
                 <span className="field-icon">
                   <Glyph name="lock" size={18} />
                 </span>
                 <input
+                  id="auth-password"
                   type={showPassword ? 'text' : 'password'}
                   required
                   minLength="8"
@@ -160,13 +165,15 @@ export function AuthPage({ onAuth }) {
                 />
                 <button
                   className="show-password"
+                  aria-controls="auth-password"
+                  aria-label={t(showPassword ? 'Hide password' : 'Show password')}
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
                 >
                   {showPassword ? t('Hide') : t('Show')}
                 </button>
               </div>
-            </label>
+            </div>
             <button className="primary-button auth-submit" disabled={busy}>
               {busy ? t('Please wait…') : mode === 'login' ? t('Sign in') : t('Create account')}{' '}
               <Icon name="arrow" size={17} />
@@ -177,6 +184,7 @@ export function AuthPage({ onAuth }) {
             <button
               onClick={() => {
                 setMode(mode === 'login' ? 'register' : 'login');
+                setShowPassword(false);
                 setError('');
               }}
             >
@@ -193,14 +201,25 @@ export function AuthPage({ onAuth }) {
             </div>
             <div className="demo-actions">
               <select
+                name="demoRole"
                 value={demoRole}
                 onChange={(e) => setDemoRole(e.target.value)}
                 aria-label={t('Demo role')}
               >
-                <option value="admin">{t('Admin dashboard')}</option>
-                <option value="staff">{t('Department staff')}</option>
-                <option value="citizen">{t('Citizen account')}</option>
+                <option value="admin">{t(roleNames.admin)}</option>
+                <option value="staff">{t(roleNames.staff)}</option>
+                <option value="citizen">{t(roleNames.citizen)}</option>
               </select>
+              {demoRole === 'staff' && (
+                <select name="demoDepartment" aria-label={t('Department')}
+                  value={officerCategory} onChange={e => setOfficerCategory(e.target.value)}>
+                  {Object.keys(officerNames).map(category => (
+                    <option key={category} value={category}>
+                      {t(category)}{category !== departmentFor[category] && ' · ' + t(departmentFor[category])}
+                    </option>
+                  ))}
+                </select>
+              )}
               <button onClick={() => demoLogin(demoRole)} disabled={busy}>
                 {t('Try demo')} <Icon name="arrow" size={15} />
               </button>

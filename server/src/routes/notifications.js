@@ -1,13 +1,15 @@
 const router = require('express').Router();
+const { communityAlerts } = require('../services/communityAlerts');
 const Complaint = require('../models/Complaint');
 const User = require('../models/User');
+const { isEscalation } = require('../services/escalation');
 const { requireAuth, complaintScope } = require('../middleware/auth');
 
 // Use the existing activity log, so changes and alerts are saved together.
 // Recheck current access on every request, including after reassignment.
 async function recent(user) {
   const scope = complaintScope(user);
-  return Complaint.aggregate([
+  const personal = Complaint.aggregate([
     { $match: scope },
     { $project: { title: 1, reference: 1, updates: 1 } },
     { $unwind: '$updates' },
@@ -16,9 +18,13 @@ async function recent(user) {
     { $limit: 30 },
     { $project: {
       _id: 0, id: '$updates._id', complaintId: '$_id', reference: 1, title: 1,
-      message: '$updates.message', createdAt: '$updates.createdAt',
+      message: '$updates.message', createdAt: '$updates.createdAt', by: '$updates.by',
     } },
   ]);
+  const [own, community] = await Promise.all([personal, communityAlerts(user)]);
+  return own.concat(community).sort((a, b) =>
+    b.createdAt - a.createdAt || String(b.id).localeCompare(String(a.id))
+  ).slice(0, 30);
 }
 
 router.use(requireAuth);
@@ -28,7 +34,9 @@ router.get('/', async (req, res, next) => {
       recent(req.user), User.findById(req.user._id).select('readUpdates').lean(),
     ]);
     const read = new Set((account.readUpdates || []).map(String));
-    res.json({ items: items.map(item => ({ ...item, read: read.has(String(item.id)) })) });
+    res.json({ items: items.map(({ by, ...item }) => ({
+      ...item, escalation: item.escalation ?? isEscalation({ by, message: item.message }), read: read.has(String(item.id)),
+    })) });
   } catch (error) { next(error); }
 });
 

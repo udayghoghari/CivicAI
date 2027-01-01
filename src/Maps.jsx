@@ -4,14 +4,90 @@ import 'leaflet/dist/leaflet.css';
 import 'leaflet.heat';
 import { useLanguage } from './Language';
 import { Glyph } from './Workspace';
+import { ReportFilters } from './components/ReportFilters';
 
-const statusColors = { Pending: '#d78108', 'In Progress': '#2074c5', Resolved: '#00805e' };
+import { request } from './api';
+import { SharedReports } from './Community';
+
+const statusColors = {
+  Pending: '#c73440', 'In Progress': '#c15b09', Resolved: '#007553',
+  Escalated: '#7541b2', 'Manual review': '#576779',
+};
+function mapStatus(item) {
+  if (item.manualReviewRequired) return 'Manual review';
+  if (item.status !== 'Resolved' && (item.escalatedAt || item.escalated)) return 'Escalated';
+  return item.status;
+}
+
+// Paths are local constants. Report text is only used in text nodes and labels.
+const symbols = {
+  Roads: 'M7 3 3 21M17 3l4 18M12 4v3m0 4v3m0 4v3',
+  Waste: 'M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7',
+  Water: 'M12 2Q5 11 5 14a7 7 0 0 0 14 0Q19 11 12 2ZM9 14q0 3 3 3',
+  Drainage: 'M3 7h18M5 3v4m5-4v4m4-4v4m5-4v4M3 13q3-3 6 0t6 0t6 0M3 19q3-3 6 0t6 0t6 0',
+  Streetlights: 'M9 17h6M10 21h4M9 14C2 7 9 3 12 3s10 4 3 11Z',
+  Other: 'M12 6v7m0 4v1M12 2a10 10 0 1 0 .01 0',
+};
+function pinIcon(category) {
+  return '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="' +
+    (symbols[category] || symbols.Other) + '"/></svg>';
+}
 const Maharashtra = [19.25, 76.1];
 const round = (n) => Number(n.toFixed(5));
 const position = (p) => [p.lat, p.lng];
 const empty = [];
 
-function StreetMap({ reports = empty, mode = 'Pins', point, pick, open }) {
+function addPins(reports, layer, t, open) {
+  const groups = new Map();
+  for (const item of reports) {
+    const key = position(item.point).join(',');
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(item);
+  }
+  for (const group of groups.values()) {
+    const first = group[0];
+    const multiple = group.length > 1;
+    const title = multiple ? t('Reports at this pin') + ' · ' + group.length
+      : [first.title, t(first.category), t(mapStatus(first))].join(' · ');
+    const marker = L.marker(position(first.point), {
+      title, alt: title,
+      icon: L.divIcon({
+        className: 'report-pin',
+        iconSize: [40, 40],
+        html: multiple ? String(group.length) : pinIcon(first.category),
+      }),
+    }).addTo(layer);
+    const element = marker.getElement();
+    element.setAttribute('aria-label', title);
+    element.style.setProperty('--pin-color', multiple ? '#124936' : statusColors[mapStatus(first)]);
+    if (!multiple) {
+      marker.on('click', () => open(first));
+      marker.on('keydown', ({ originalEvent }) => {
+        if (originalEvent.key === 'Enter' || originalEvent.key === ' ') {
+          L.DomEvent.stop(originalEvent);
+          open(first);
+        }
+      });
+      continue;
+    }
+    const list = document.createElement('div');
+    list.className = 'pin-reports';
+    const heading = document.createElement('strong');
+    heading.textContent = title;
+    list.append(heading);
+    for (const report of group) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = report.title + ' · ' + t(mapStatus(report));
+      button.style.borderLeft = '4px solid ' + statusColors[mapStatus(report)];
+      button.onclick = () => open(report);
+      list.append(button);
+    }
+    marker.bindPopup(list, { minWidth: 120, maxWidth: 210, maxHeight: 180 });
+  }
+}
+
+function StreetMap({ reports = empty, mode = 'Pins', point, pick, open, recenter }) {
   const { t } = useLanguage();
   const host = useRef(null);
   const map = useRef(null);
@@ -72,27 +148,14 @@ function StreetMap({ reports = empty, mode = 'Pins', point, pick, open }) {
           gradient: { 0.2: '#0685ae', 0.4: '#18b695', 0.6: '#f7d647', 0.8: '#fb8523', 1: '#ce293a' },
         }).addTo(layer);
       } else {
-        reports.forEach((item) => {
-          const label = document.createElement('span');
-          label.textContent = item.title + ' · ' + t(item.status);
-          L.circleMarker(position(item.point), {
-            radius: 9,
-            fillColor: statusColors[item.status],
-            fillOpacity: 1,
-            weight: 3,
-            color: '#fff',
-          })
-            .bindTooltip(label)
-            .on('click', () => openRef.current?.(item))
-            .addTo(layer);
-        });
+        addPins(reports, layer, t, item => openRef.current?.(item));
       }
     }
     return () => {
       view.off('click', select);
       layer.remove();
     };
-  }, [reports, mode, point, pick, t]);
+  }, [reports, mode, point, pick, t, recenter]);
   return (
     <>
       <div
@@ -141,7 +204,7 @@ export function PinPicker({ point, setPoint }) {
       </strong>
       <p>
         {t(
-          'Pin the issue, not your home. Only you and authorised staff can see the exact pin. Map tiles load from OpenStreetMap.'
+          'Pin the issue, not your home. Only you and authorised officers can see the exact pin. Map tiles load from OpenStreetMap.'
         )}
       </p>
       <div className="geo-actions">
@@ -187,29 +250,151 @@ export function PinPicker({ point, setPoint }) {
   );
 }
 
-export function ComplaintMap({ complaints, loading, open, user }) {
+export function ComplaintMap(props) {
+  const { t } = useLanguage();
+  const citizen = props.user.role === 'citizen';
+  const [community, setCommunity] = useState(citizen);
+  if (!citizen) return <MapPanel {...props} />;
+  return (
+    <>
+      <div className="map-scope" role="group" aria-label={t('Complaint map')}>
+        <button aria-pressed={community} onClick={() => setCommunity(true)}>{t('Community map')}</button>
+        <button aria-pressed={!community} onClick={() => setCommunity(false)}>{t('My pinned reports')}</button>
+      </div>
+      {community ? <CommunityMap /> : <MapPanel {...props} />}
+    </>
+  );
+}
+
+function CommunityMap() {
+  const { t } = useLanguage();
+  const [items, setItems] = useState([]);
+  const [selected, setSelected] = useState('');
+  const [retry, setRetry] = useState(0);
+  const [state, setState] = useState('loading');
+  const clockOffset = useRef(0);
+  const [hasSubscriptions, setHasSubscriptions] = useState(false);
+  useEffect(() => {
+    const controller = new AbortController();
+    let pending = false;
+    async function load(background = false) {
+      if (pending || (background && document.hidden)) return;
+      pending = true;
+      try {
+        const { reports, serverTime, hasSubscriptions } = await request('/complaints/community?view=map', { signal: controller.signal });
+        if (controller.signal.aborted) return;
+        setHasSubscriptions(hasSubscriptions);
+        clockOffset.current = serverTime - Date.now();
+        const next = reports.map(item => ({ ...item, _id: item.id, point: item.approximatePoint }));
+        // Preserve the current zoom and open pin if the server has no changes.
+        setItems(old => JSON.stringify(old) === JSON.stringify(next) ? old : next);
+        setState('ready');
+      } catch {
+        if (!background && !controller.signal.aborted) setState('error');
+      } finally {
+        pending = false;
+      }
+    }
+    setState('loading');
+    load();
+    const sync = () => load(true);
+    const interval = setInterval(sync, 60000);
+    document.addEventListener('visibilitychange', sync);
+    return () => {
+      controller.abort();
+      clearInterval(interval);
+      document.removeEventListener('visibilitychange', sync);
+    };
+  }, [retry]);
+
+  // Expire pins even when a tab stays open or the server goes offline.
+  useEffect(() => {
+    const next = items.reduce((time, item) => Math.min(time, item.mapExpiresAt ?? Infinity), Infinity);
+    if (!Number.isFinite(next)) return;
+    const now = () => Date.now() + clockOffset.current;
+    const timer = setTimeout(() => {
+      setItems(list => list.filter(item => !item.mapExpiresAt || item.mapExpiresAt > now()));
+    }, Math.max(0, next - now()));
+    return () => clearTimeout(timer);
+  }, [items]);
+  useEffect(() => {
+    if (selected && !items.some(item => item.id === selected)) setSelected('');
+  }, [items, selected]);
+  const current = items.find(item => item.id === selected);
+  const refresh = () => setRetry(n => n + 1);
+  if (state === 'error') return (
+    <div className="dashboard-empty" role="alert">
+      {t('Community map unavailable')}
+      <button className="remove-pin" onClick={refresh}>{t('Try again')}</button>
+    </div>
+  );
+  return (
+    <>
+      <MapPanel community hasSubscriptions={hasSubscriptions} complaints={items} loading={state === 'loading'}
+        open={item => setSelected(item.id)} refresh={refresh} />
+      {current && <IssueCard item={current} setItems={setItems} close={() => setSelected('')} />}
+    </>
+  );
+}
+
+function IssueCard({ item, setItems, close }) {
+  const { t } = useLanguage();
+  const ref = useRef(null);
+  useEffect(() => {
+    const dialog = ref.current;
+    dialog.showModal();
+    return () => dialog.close();
+  }, []);
+  return (
+    <dialog className="map-issue" ref={ref} aria-label={item.title} onCancel={close}
+      onClick={e => { if (e.target === ref.current) close(); }}>
+      <div>
+        <header>
+          <strong><i style={{ background: statusColors[mapStatus(item)] }} />{t(mapStatus(item))}</strong>
+          <button type="button" aria-label={t('Close')} onClick={close}><Glyph name="close" /></button>
+        </header>
+        <SharedReports items={[item]} setItems={setItems} compact />
+      </div>
+    </dialog>
+  );
+}
+
+function MapPanel({ complaints, loading, open, user, community = false, hasSubscriptions, refresh }) {
   const { t, place } = useLanguage();
   const [mode, setMode] = useState('Pins');
   const [status, setStatus] = useState('All');
-  const [category, setCategory] = useState('All');
+  const [category, setCategory] = useState('');
+  const [city, setCity] = useState('');
+  const [area, setArea] = useState('');
+  const [sector, setSector] = useState('');
+  const [onlyMine, setOnlyMine] = useState(false);
+  const myAreas = hasSubscriptions && onlyMine;
+  const [recenter, setRecenter] = useState(0);
   const mapped = useMemo(
     () => complaints.filter((item) => item.point?.lat != null && item.point?.lng != null),
     [complaints]
   );
+  const statuses = Object.keys(statusColors).filter(s => s !== 'Manual review' || mapped.some(item => item.manualReviewRequired));
+  const local = mapped.filter(item => !city || item.city === city);
+  const areas = [...new Set(local.map(item => item.area).filter(Boolean))].sort();
+  const sectors = [...new Set(local.filter(item => !area || item.area === area).map(item => item.sector).filter(Boolean))]
+    .sort((a, b) => a.localeCompare(b, 'en', { numeric: true }));
   const reports = useMemo(
     () =>
       mapped.filter(
         (item) =>
-          (status === 'All' || status === item.status) &&
-          (category === 'All' || category === item.category)
+          (!myAreas || item.inMyAreas) &&
+          (status === 'All' || status === mapStatus(item)) &&
+          (!area || area === item.area) && (!sector || sector === item.sector) &&
+          (!city || city === item.city) && (!category || category === item.category)
       ),
-    [mapped, status, category]
+    [mapped, status, category, city, area, sector, myAreas]
   );
   if (loading) return <div className="dashboard-empty">{t('Loading complaints…')}</div>;
   return (
     <section className="desk-card map-card">
       <div className="panel-heading">
-        <h2>{t(user.role === 'citizen' ? 'My pinned reports' : 'Complaint map')}</h2>
+        <h2>{t(community ? 'Community map' : user.role === 'citizen' ? 'My pinned reports' : 'Complaint map')}</h2>
         <div className="filter-tabs">
           {['Pins', 'Heatmap'].map((name) => (
             <button
@@ -223,40 +408,57 @@ export function ComplaintMap({ complaints, loading, open, user }) {
           ))}
         </div>
       </div>
-      <div className="geo-actions">
-        <select aria-label={t('Status')} value={status} onChange={(e) => setStatus(e.target.value)}>
+      {community && <p className="map-notice">{t('Pins show approximate locations. Select a pin or a report for details.')} {t('Resolved issues leave this map after 24 hours.')}</p>}
+      <div className="geo-actions report-filters">
+        <ReportFilters items={mapped} {...{ city, category, setCategory }}
+          setCity={value => { setCity(value); setArea(''); setSector(''); }} />
+        {community && <>
+          <select name="area" value={area} aria-label={t('Area')} onChange={e => { setArea(e.target.value); setSector(''); }}>
+            <option value="">{t('All areas')}</option>
+            {areas.map(name => <option key={name} value={name}>{place(name)}</option>)}
+          </select>
+          <select name="sector" value={sector} disabled={!sectors.length} aria-label={t('Sector')} onChange={e => setSector(e.target.value)}>
+            <option value="">{t('All sectors')}</option>
+            {sectors.map(name => <option key={name} value={name}>{place(name)}</option>)}
+          </select>
+        </>}
+        <select name="status" aria-label={t('Status')} value={status} onChange={(e) => setStatus(e.target.value)}>
           <option value="All">{t('All statuses')}</option>
-          {Object.keys(statusColors).map((key) => (
+          {statuses.map((key) => (
             <option key={key} value={key}>
               {t(key)}
             </option>
           ))}
         </select>
-        <select
-          aria-label={t('Category')}
-          value={category}
-          onChange={(e) => setCategory(e.target.value)}
-        >
-          <option value="All">{t('All categories')}</option>
-          {[...new Set(mapped.map((item) => item.category))].map((key) => (
-            <option key={key} value={key}>
-              {t(key)}
-            </option>
-          ))}
-        </select>
-        <span>
-          {t('On map')} · {reports.length}
-        </span>
+        <button type="button" className="remove-pin" onClick={() => {
+          setOnlyMine(false);
+          setStatus('All');
+          setCategory('');
+          setCity('');
+          setArea('');
+          setSector('');
+        }}>{t('Reset filters')}</button>
+        {hasSubscriptions && <button type="button" className="remove-pin my-areas"
+          aria-pressed={onlyMine} onClick={() => setOnlyMine(value => !value)}>{t('My areas')}</button>}
+      </div>
+      <div className="map-summary">
+        <output>{t('On map')} · {reports.length} / {mapped.length}</output>
+        {community && <button type="button" className="remove-pin" onClick={refresh}>{t('Refresh')}</button>}
+        {!!reports.length && (
+          <button type="button" className="remove-pin" onClick={() => setRecenter(n => n + 1)}>
+            {t('Recenter map')}
+          </button>
+        )}
       </div>
       {reports.length ? (
         <>
-          <StreetMap reports={reports} mode={mode} open={open} />
+          <StreetMap reports={reports} mode={mode} open={open} recenter={recenter} />
           <div className="map-key">
             {mode === 'Pins' ? (
-              Object.entries(statusColors).map(([s, color]) => (
+              statuses.map(s => (
                 <span key={s}>
-                  <i style={{ background: color }} />
-                  {t(s)}
+                  <i style={{ background: statusColors[s] }} />
+                  {t(s)} · {reports.filter(item => mapStatus(item) === s).length}
                 </span>
               ))
             ) : (
@@ -278,8 +480,8 @@ export function ComplaintMap({ complaints, loading, open, user }) {
                       .join(' · ')}
                   </small>
                 </span>
-                <span className={'status-badge status-' + item.status.toLowerCase().replace(' ', '-')}>
-                  {t(item.status)}
+                <span className="map-status">
+                  <i style={{ background: statusColors[mapStatus(item)] }} />{t(mapStatus(item))}
                 </span>
               </button>
             ))}

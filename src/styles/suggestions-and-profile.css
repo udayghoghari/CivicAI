@@ -17,6 +17,19 @@ body {
   padding: 24px 18px;
   text-align: center;
 }
+.profile-counts {
+  grid-column: 1 / -1;
+  border-top: 1px solid #ffffff40;
+  margin-top: 18px;
+  padding-top: 16px;
+  text-align: left;
+}
+.profile-counts h3 { margin: 0; font-size: 15px; color: white; }
+.profile-counts dl { margin: 10px 0; }
+.profile-counts dl div { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.profile-counts dt { color: #d8f4e9; font-size: 14px; }
+.profile-counts dd { color: white; margin: 0; font-size: 19px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.profile-counts progress { display: block; width: 100%; height: 8px; accent-color: #87e5b6; }
 .profile-large-avatar {
   width: 62px;
   height: 62px;

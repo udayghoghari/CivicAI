@@ -17,7 +17,7 @@ import { Icon } from './ComplaintUI';
 import { CategoryOptions, ReviewChoice } from './ReportReview';
 import { AIReview } from './components/AIReview';
 
-export function NewComplaint({ onDone, onSupported }) {
+export function NewComplaint({ user, onDone, onSupported }) {
   const { t, language } = useLanguage();
 
   const [fields, setFields] = useState({
@@ -50,7 +50,6 @@ export function NewComplaint({ onDone, onSupported }) {
   const [duplicate, setDuplicate] = useState(null);
   const categoryInput = useRef(null);
   const [point, setPoint] = useState(null);
-  const [shareTitle, setShareTitle] = useState(false);
   const navigate = useNavigate();
   const route = useLocation();
   const draftKey = useRef(route.key);
@@ -137,9 +136,9 @@ export function NewComplaint({ onDone, onSupported }) {
       data.append('lat', point.lat);
       data.append('lng', point.lng);
     }
-    data.append('shareTitle', String(shareTitle));
     if (requestReview) data.append('requestManualReview', 'true');
     if (separateFrom) data.append('separateFrom', separateFrom);
+    data.append('expectedAnonymous', String(Boolean(user.anonymousMode)));
     data.append('language', language);
     data.append('title', fields.title);
     data.append('description', fields.description);
@@ -175,7 +174,8 @@ export function NewComplaint({ onDone, onSupported }) {
         <div className="form-main report-wizard" tabIndex={-1} ref={main}>
           <ReportSteps step={step} edit={edit} busy={busy} />
           {duplicate && (
-            <DuplicateChoice report={duplicate.report} edit={() => setDuplicate(null)}
+            <DuplicateChoice report={duplicate.report} draft={{ title: fields.title, ...location }}
+              edit={() => setDuplicate(null)}
               separate={() => submit(duplicate.requestReview, duplicate.report.id)}
               onSupported={onSupported} />
           )}
@@ -294,31 +294,25 @@ export function NewComplaint({ onDone, onSupported }) {
                   </div>
                   <LocationFields fields={fields} change={change} report />
                   <label>
-                    {t('Street address')} <small>{t('(Optional)')}</small>
+                    {t('Issue landmark or street')} <small>{t('(Optional)')}</small>
                     <input
-                      name="address"
+                      name="address" autoComplete="off"
                       value={fields.address}
                       onChange={change}
-                      placeholder={t('Street, landmark or crossroad')}
+                      placeholder={t('Public landmark near the issue')}
                     />
                   </label>
                   <PinPicker key={JSON.stringify(location)} point={point} setPoint={setPoint} />
-                  <label className="share-choice">
-                    <input
-                      type="checkbox"
-                      checked={shareTitle}
-                      onChange={(e) => setShareTitle(e.target.checked)}
-                    />{' '}
-                    {t(
-                      'Share this title, category, area, sector, status and priority with signed-in residents for +1 support. Keep personal details out of the title.'
-                    )}
-                  </label>
+                  <p className="privacy-options">
+                    {t('Signed-in citizens see the reference, title, category, city, area, sector, status, priority and +1 count, even after resolution.')}
+                    {' '}{t('Keep names, contact details and identifying features out of your report and photo.')}
+                  </p>
                 </>
               )}
               {step === 3 && (
                 <>
                   <ReportReviewSummary fields={fields} preview={photo.preview} point={point}
-                    shareTitle={shareTitle} edit={edit} />
+                    user={user} edit={edit} />
                   {analysis}
                   <CategoryOptions selected={fields.category} prediction={categorySuggestion}
                     photo={imageCategory} choose={chooseCategory} />

@@ -1,3 +1,4 @@
+const { officerScope } = require('../services/jurisdiction');
 const jwt = require('jsonwebtoken');
 const User = require('../models/User');
 const secret = process.env.JWT_SECRET;
@@ -12,7 +13,7 @@ function makeToken(user) {
 
 function complaintScope(user) {
   if (user.role === 'admin') return {};
-  if (user.role === 'staff') return { department: user.department, manualReviewRequired: { $ne: true } };
+  if (user.role === 'staff') return officerScope(user);
   return { citizen: user._id };
 }
 

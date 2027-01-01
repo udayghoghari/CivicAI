@@ -75,6 +75,12 @@ function PhotoFinding({ photo, preview }) {
       <strong>{t(headline)}</strong>
       {photo?.evidence && <small>Qwen3-VL · {t(kind === 'clear' ? 'Clear visual evidence' : 'Local analysis')}</small>}
       {scene && <p dir="auto">{photo.evidence ? scene : t(scene)}</p>}
+      {photo?.secondaryCategory && (
+        <p className="analysis-warning">
+          {t('Possible category for review')} · <b>{t(photo.secondaryCategory)}</b>
+          <br />{t('The photo needs a closer look. Check the category before submitting.')}
+        </p>
+      )}
       {photo?.fallback && <p className="analysis-warning">{t('Preliminary MobileCLIP result. Qwen is unavailable.')}</p>}
       {kind === 'clear' && !photo.evidence && (
         <>

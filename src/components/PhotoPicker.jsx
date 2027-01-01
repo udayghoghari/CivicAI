@@ -1,5 +1,6 @@
 import { useLanguage } from '../Language';
 import { Icon } from '../ComplaintUI';
+import { acceptedPhotos } from '../photoPolicy';
 
 export function PhotoPicker({ photo }) {
   const { t } = useLanguage();
@@ -37,7 +38,7 @@ export function PhotoPicker({ photo }) {
             ref={cameraInput}
             className="photo-input-hidden"
             type="file"
-            accept="image/jpeg,image/png,image/webp"
+            accept={acceptedPhotos}
             onChange={chooseFile}
           />
           <div className="photo-actions">

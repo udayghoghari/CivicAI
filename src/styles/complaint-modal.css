@@ -143,9 +143,11 @@ dialog.modal-backdrop:not([open]) {
   position: relative;
   display: grid;
   gap: 13px;
-  padding-left: 3px;
+  padding: 0 0 0 3px;
+  list-style: none;
 }
-.timeline-line {
+.timeline::before {
+  content: '';
   position: absolute;
   left: 5px;
   top: 6px;
@@ -153,6 +155,46 @@ dialog.modal-backdrop:not([open]) {
   width: 1px;
   background: #e3e9e1;
 }
+.activity-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 15px;
+}
+.activity-heading select {
+  width: auto;
+  max-width: 100%;
+  min-height: 44px;
+  padding: 7px 10px;
+  font-size: 14px;
+  border: 1px solid #d2e1d8;
+  border-radius: 8px;
+  background: white;
+  color: #26533d;
+}
+.activity-log .timeline-entry {
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.activity-log .timeline-entry > i { margin-top: 7px; }
+.detail-modal .activity-log .timeline-entry span { font-size: 13px; color: #52695e; }
+.report-deadline {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 9px;
+  color: #195440;
+  background: #edf8f3;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.report-deadline time { display: block; }
+.report-deadline progress { display: block; width: 100%; height: 9px; margin: 8px 0 4px; accent-color: #107758; }
+.report-deadline.soon progress { accent-color: #a7590c; }
+.report-deadline div { border-top: 1px solid #0002; margin-top: 7px; padding-top: 7px; }
+.report-deadline.soon { color: #78460d; background: #fff5e1; }
+.report-deadline.late { color: #8e3020; background: #fff0eb; }
 .timeline-entry {
   display: flex;
   gap: 9px;

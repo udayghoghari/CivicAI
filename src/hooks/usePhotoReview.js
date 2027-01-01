@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { request } from '../api';
+import { validPhoto, photoError } from '../photoPolicy';
 
 export function usePhotoReview(language, setError) {
   const [image, setImage] = useState(null);
@@ -37,9 +38,8 @@ export function usePhotoReview(language, setError) {
     event.target.value = '';
     if (!file) return;
     clearPhoto();
-    if (file.size > 10 * 1024 * 1024 || !file.size ||
-        !['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
-      setError('Choose a JPG, PNG or WEBP photo up to 10 MB.');
+    if (!validPhoto(file)) {
+      setError(photoError);
       return;
     }
     setImage(file);

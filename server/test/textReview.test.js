@@ -4,6 +4,40 @@ const { analyzeText, combine, readContext } = require('../src/services/textRevie
 const { priorityFrom } = require('../src/services/textCategory');
 const { reviewReasons } = require('../src/services/review');
 const { model } = require('../src/services/localChat');
+const { screenImage } = require('../src/services/classifierClient');
+const { refineRoad, interpret } = require('../src/services/imageCategory');
+const urban = require('../src/services/urbanWeights.json');
+
+test('a drainage prompt alone cannot flag a water-filled pothole as an open drain', () => {
+  const scores = { Drainage: 26, Roads: 21, 'Outdoor scene': 18 };
+  const check = image => refineRoad({ image, scores }, { checkManhole: true });
+  assert.equal(check(urban.pothole.weights), null);
+  assert.equal(check(urban.open_manhole.weights).category, 'Drainage');
+  assert.equal(check([]), null);
+});
+
+test('road refinement preserves unrelated subjects and leaves weak evidence for review', () => {
+  const image = urban.pothole.weights;
+  const indoor = { 'Indoor surface': 28, Roads: 20 };
+  assert.deepEqual(refineRoad({ image, scores: indoor }), interpret(indoor));
+  const scores = { Roads: 20, Drainage: 19, 'Outdoor scene': 18 };
+  assert.equal(refineRoad({ image: [], scores }).category, 'Unclear photo');
+  const result = refineRoad({ image, scores });
+  assert.equal(result.category, 'Roads');
+  assert.equal(result.confidence, null);
+  assert.equal(refineRoad({ image: urban.good_road.weights, scores }).category, 'Unrelated photo');
+});
+
+test('invalid photo-origin scores cannot clear an image for automatic routing', async t => {
+  const file = { path: __filename, mimetype: 'image/png' };
+  for (const value of [-0.5, 1.2, null, '0.1']) {
+    const mock = t.mock.method(global, 'fetch', async () => Response.json({ aiGeneratedScore: value }));
+    const result = await screenImage(file);
+    mock.mock.restore();
+    assert.equal(result.status, 'not_checked');
+    assert.equal(result.aiGeneratedScore, null);
+  }
+});
 
 const trained = { category: 'Waste', confidence: 0.92 };
 const context = { state: 'issue', category: 'Waste', impact: 'routine' };

@@ -74,22 +74,54 @@
   font-size: 14px;
   line-height: 1.5;
 }
-.report-form .share-choice {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  font-size: 13px;
+.privacy-options {
+  min-width: 0;
+  margin: 20px 0 0;
+  padding: 16px;
+  font-size: 14px;
   line-height: 1.5;
-  font-weight: 400;
-  margin: 12px 0;
+  border: 1px solid #d2e1d8;
+  border-radius: 14px;
+  background: #f7fbf8;
+  color: #395549;
 }
-.report-form .share-choice input {
-  width: 18px;
-  height: 18px;
+.profile-editor .anonymous-setting {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+  color: #173e2f;
+  font-size: 16px;
+}
+.privacy-options p + .anonymous-setting, .anonymous-setting + .anonymous-setting { margin-top: 12px; }
+.profile-editor .anonymous-setting input {
+  appearance: none;
+  width: 44px;
+  height: 26px;
+  min-height: 0;
+  padding: 3px;
+  margin: 0;
   flex: none;
-  accent-color: #20543a;
-  margin: 1px 0;
+  border: 0;
+  background: #677970;
+  border-radius: 20px;
+  cursor: pointer;
 }
+.anonymous-setting input::before {
+  content: '';
+  display: block;
+  width: 20px;
+  height: 20px;
+  background: white;
+  border-radius: 50%;
+}
+.profile-editor .anonymous-setting input:checked { background: #146044; }
+.anonymous-setting input:checked::before { transform: translateX(18px); }
+.anonymous-setting input:focus-visible { outline: 3px solid #146044; outline-offset: 3px; }
+@media (prefers-reduced-motion: no-preference) {
+  .anonymous-setting input::before { transition: transform 160ms ease; }
+}
+.privacy-options p, .alias-preview { display: block; margin: 8px 0 0; }
 .filter-tabs,
 .filter-bar,
 .modal-statusline,

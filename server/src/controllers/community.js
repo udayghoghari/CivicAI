@@ -1,11 +1,24 @@
+const { followsIssue } = require('../services/subscriptions');
+const User = require('../models/User');
 const Complaint = require('../models/Complaint');
-const { coordinates, communityItem, addSupport } = require('../services/community');
-const { findMatches, shareable, publicFields } = require('../services/nearbyReports');
+const { coordinates, communityItem, communityMapItem, addSupport } = require('../services/community');
+const { visibleToCommunity, findMatches, shareable, publicFields } = require('../services/nearbyReports');
 
 async function list(req, res, next) {
   try {
-    const reports = await Complaint.find(shareable).select(publicFields).sort({ updatedAt: -1 });
-    res.json({ reports: reports.map((c) => communityItem(c, req.user._id)) });
+    const map = req.query.view === 'map';
+    const fields = map ? publicFields + ' point escalatedAt resolvedAt repairReview.checkedAt createdAt' : publicFields;
+    const summarize = map ? communityMapItem : communityItem;
+    const reports = await Complaint.find(visibleToCommunity).select(fields).sort({ updatedAt: -1 });
+    const now = Date.now();
+    const items = reports.map(c => summarize(c, req.user._id, now)).filter(Boolean);
+    const following = new Set(req.user.following.map(entry => String(entry.report)));
+    for (const item of items) {
+      item.inMyAreas = followsIssue(req.user.subscriptions, item);
+      item.following = following.has(item.id);
+    }
+    res.json({ reports: items, hasSubscriptions: req.user.subscriptions.length > 0,
+      ...(map && { serverTime: now }) });
   } catch (error) {
     next(error);
   }
@@ -60,4 +73,21 @@ async function support(req, res, next) {
   }
 }
 
-module.exports = { list, nearby, support };
+async function follow(req, res, next) {
+  try {
+    const report = req.params.id;
+    const user = req.user._id;
+    const following = req.method === 'PUT';
+    if (following) {
+      if (!await Complaint.exists({ ...shareable, _id: report, citizen: { $ne: user } }))
+        return res.status(409).json({ message: 'Only open community reports from other citizens can be followed.' });
+      await User.updateOne({ _id: user, 'following.report': { $ne: report } },
+        { $push: { following: { report, since: new Date() } } });
+    } else {
+      await User.updateOne({ _id: user }, { $pull: { following: { report } } });
+    }
+    res.json({ following });
+  } catch (error) { next(error); }
+}
+
+module.exports = { list, nearby, support, follow };

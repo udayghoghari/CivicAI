@@ -1,7 +1,7 @@
 import { useLanguage } from '../Language';
 import { maharashtraAreas, maharashtraCities, khargharSectors } from '../locations';
 
-export function LocationFields({ fields, change, report = false }) {
+export function LocationFields({ fields, change, report = false, localityOnly = false }) {
   const { t, place } = useLanguage();
   const requiresSector = fields.city === 'Navi Mumbai' && fields.area === 'Kharghar';
   const locality = (
@@ -60,6 +60,8 @@ export function LocationFields({ fields, change, report = false }) {
       </label>
     </>
   );
+
+  if (localityOnly) return <div className="form-two-col">{locality}</div>;
 
   return (
     <>

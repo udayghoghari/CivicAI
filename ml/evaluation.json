@@ -1,0 +1,98 @@
+{
+  "English": {
+    "Roads": "The asphalt has cracked across both lanes outside the pharmacy.",
+    "Waste": "The municipal bin outside our library is overflowing with garbage.",
+    "Water": "The drinking water supply has stopped in our entire lane.",
+    "Drainage": "Sewage is flowing out of a manhole behind the bakery.",
+    "Streetlights": "Two street lamps near the playground stay dark at night.",
+    "Other": "A public park swing has snapped at the chain."
+  },
+  "Hindi": {
+    "Roads": "बस अड्डे के सामने सड़क में गहरा गड्ढा बन गया है।",
+    "Waste": "बाजार के पीछे कई दिन से कचरा नहीं उठाया गया।",
+    "Water": "नगरपालिका के नल में कल सुबह से पानी नहीं आ रहा।",
+    "Drainage": "नाली बंद होने से गंदा पानी गली में भर रहा है।",
+    "Streetlights": "पुल पर लगी स्ट्रीट लाइट रात भर बंद रहती है।",
+    "Other": "बगीचे की लोहे की बेंच बीच से टूट गई है।"
+  },
+  "Marathi": {
+    "Roads": "दवाखान्याजवळ रस्त्यावर खोल खड्डा पडला आहे.",
+    "Waste": "भाजी मंडईत साचलेला कचरा अजून उचलला नाही.",
+    "Water": "आमच्या वस्तीतील सार्वजनिक नळाला पाणी येत नाही.",
+    "Drainage": "गटार तुंबल्यामुळे दुकानासमोर सांडपाणी वाहत आहे.",
+    "Streetlights": "मैदानाजवळचे पथदिवे रात्री लागत नाहीत.",
+    "Other": "बस थांब्याच्या छताचा पत्रा तुटला आहे."
+  },
+  "Transliterated": {
+    "Roads": "station ke paas sadak me bada gaddha ban gaya",
+    "Waste": "society ke bahar kachra lene wali gaadi nahi aayi",
+    "Water": "hamare mohalle me nal ka paani kal se nahi aa raha",
+    "Drainage": "galli madhle gatar tumbale aahe",
+    "Streetlights": "chowk ki street light teen din se band hai",
+    "Other": "garden ka jhula toot gaya hai"
+  },
+  "Typos": {
+    "Roads": "big pothol on rod opp bank pls fix",
+    "Waste": "garbaj truck not comin bins full",
+    "Water": "watr suply stopd whole block",
+    "Drainage": "drain blokd dirty watr on streat",
+    "Streetlights": "strret lite not wrking nr cafe",
+    "Other": "publik toilet door brokn plz fix"
+  },
+  "Short reports": {
+    "Roads": "The paving slabs have come loose by the station.",
+    "Waste": "Refuse bags have been left uncollected all week.",
+    "Water": "All our taps have run dry since Monday.",
+    "Drainage": "A sewer cover is missing at the crossing.",
+    "Streetlights": "The lamp post outside our building keeps flickering.",
+    "Other": "The bus shelter roof has fallen in."
+  },
+  "Hindi local": {
+    "Roads": "मुख्य सड़क पर जगह जगह दरारें हैं",
+    "Waste": "सफाई वाले दो दिन से कूड़ा लेने नहीं आए",
+    "Water": "आज सुबह से नलों में पानी नहीं आया",
+    "Drainage": "बाजार के सामने सीवर का ढक्कन गायब है",
+    "Streetlights": "गली की बत्ती तीन रातों से नहीं जलती",
+    "Other": "पार्क में बच्चों का झूला टूट गया"
+  },
+  "Marathi local": {
+    "Roads": "चौकाजवळ डांबरी रस्त्यावर भेगा पडल्या आहेत",
+    "Waste": "कालपासून ओला कचरा उचललेला नाही",
+    "Water": "आज पूर्ण वसाहतीचा पाणीपुरवठा खंडित आहे",
+    "Drainage": "शाळेजवळ गटाराचे झाकण गायब आहे",
+    "Streetlights": "आमच्या गल्लीतले पथदिवे लुकलुकत आहेत",
+    "Other": "बागेतील घसरगुंडी तुटली आहे"
+  },
+  "Informal": {
+    "Roads": "many pot hols nr station pls repair",
+    "Waste": "dustbins overflowin since yday pls collect",
+    "Water": "watter suplly off frm ystrday",
+    "Drainage": "sewerage chokd outside gate",
+    "Streetlights": "street lites not on past 2 days",
+    "Other": "garden slide broke kids cant use"
+  },
+  "Fresh English": {
+    "Roads": "Loose asphalt is peeling away by the railway crossing.",
+    "Waste": "Nobody has emptied the rubbish bins on the promenade this week.",
+    "Water": "Only a trickle comes out of the municipal tap at noon.",
+    "Drainage": "A foul smell is coming from the uncovered storm drain.",
+    "Streetlights": "Every alternate lamp along the boulevard stays off after sunset.",
+    "Other": "The railing along the public staircase has come off."
+  },
+  "Fresh mixed": {
+    "Roads": "Sector ke entrance pe bada gaddha ban gaya",
+    "Waste": "इथे plastic चा कचरा खूप साठला आहे",
+    "Water": "colony me paani ka pressure bilkul kam hai",
+    "Drainage": "नाला block होने से गली भर गई",
+    "Streetlights": "चौकातला street light सतत बंद पडतो",
+    "Other": "बस थांब्यावरचं छप्पर तुटलंय"
+  },
+  "Mixed": {
+    "Roads": "College के बाहर road में दो खड्डे हैं",
+    "Waste": "सोसायटी गेटवर garbage bags तीन दिवस पडल्या आहेत",
+    "Water": "Main पाइप से साफ पानी leak हो रहा है",
+    "Drainage": "Market जवळ drain चोक झाला आहे",
+    "Streetlights": "मंदिर के सामने streetlight चालू नहीं होती",
+    "Other": "Public garden मधला बाक तुटला आहे"
+  }
+}

@@ -1,4 +1,5 @@
 const Complaint = require('../models/Complaint');
+const { automaticOwner } = require('../services/jurisdiction');
 const { categories, departmentFor } = require('../complaintOptions');
 const { reviewReasons } = require('../services/review');
 const { analyzeText } = require('../services/textReview');
@@ -8,7 +9,8 @@ const { preparePhoto, discardPhoto } = require('../middleware/upload');
 const { coordinates } = require('../services/community');
 const { findMatches } = require('../services/nearbyReports');
 const { classify, screenImage } = require('../services/classifierClient');
-const { publicReport, targetDate } = require('../services/complaintPolicy');
+const { deadlineFor } = require('../services/deadlines');
+const { publicReport } = require('../services/complaintPolicy');
 
 async function suggestCategory(req, res, next) {
   const { title = '', description = '' } = req.body || {};
@@ -58,6 +60,11 @@ async function create(req, res, next) {
   let saved = false;
   try {
     const { title, description, category: requestedCategory, city, sector, area, address } = req.body;
+    // A stale form must never publish a draft the author expected to keep private.
+    if (req.body.shareTitle === 'false' || (req.body.hideIdentity === 'true' && !req.user.anonymousMode) ||
+        (req.body.expectedAnonymous !== undefined && req.body.expectedAnonymous !== String(req.user.anonymousMode))) {
+      return res.status(409).json({ message: 'Privacy settings changed. Sign in again and check your profile before submitting.' });
+    }
     if (
       ![title, description, city, area].every((value) => typeof value === 'string' && value.trim()) ||
       title.length > 120 ||
@@ -108,11 +115,20 @@ async function create(req, res, next) {
         message: 'A similar issue is already open.',
       });
     }
+    const assignedTo = manualReviewRequired ? null :
+      await automaticOwner({ city, area, sector }, departmentFor[category]);
     const complaint = await Complaint.create({
+      assignedTo,
       point: point || undefined,
       photoHash: hash,
-      shareTitle: req.body.shareTitle === 'true',
-      dueAt: targetDate(),
+      // Snapshot the account setting so later changes never unmask an earlier report.
+      hideIdentity: req.user.anonymousMode,
+      anonymousAlias: req.user.anonymousMode ? req.user.anonymousAlias : undefined,
+      publicName: !req.user.anonymousMode && req.user.showName ? req.user.name : undefined,
+      publicLocality: !req.user.anonymousMode && req.user.showLocality
+        ? [req.user.area, req.user.sector].filter(Boolean).join(', ') : undefined,
+      shareTitle: true,
+      ...deadlineFor(prediction.priority),
       citizen: req.user._id,
       title,
       description,
@@ -133,15 +149,16 @@ async function create(req, res, next) {
       manualReviewReason: manualReviewReasons.join('. '),
       updates: [
         {
+          communityEvent: manualReviewRequired ? undefined : prediction.priority === 'High' ? 'newHigh' : 'new',
           message: manualReviewRequired
-            ? `Report submitted and sent to admin for manual review: ${manualReviewReasons.join('; ')}.`
+            ? `Report submitted and sent to the Municipal Officer for manual review: ${manualReviewReasons.join('; ')}.`
             : 'Report submitted and added to the department review queue.',
           by: req.user._id,
         },
       ],
     });
     saved = true;
-    res.status(201).json({ complaint: publicReport(complaint) });
+    res.status(201).json({ complaint: publicReport(complaint, req.user) });
   } catch (error) {
     next(error);
   } finally {

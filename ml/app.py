@@ -226,8 +226,10 @@ def health():
 
 @app.post("/predict")
 def predict():
-    payload = request.get_json(silent=True) or {}
-    text = str(payload.get("text", "")).strip()
+    payload = request.get_json(silent=True)
+    if not isinstance(payload, dict) or not isinstance(payload.get("text"), str):
+        return jsonify({"message": "text is required"}), 400
+    text = payload["text"].strip()
     if not text:
         return jsonify({"message": "text is required"}), 400
     if not set(normalize(text).split()) - GENERIC or model[0].transform([text]).nnz == 0:

@@ -1,3 +1,4 @@
+import { roleNames, displayName } from './roles';
 import { useLanguage, LanguagePicker } from './Language';
 import { useEffect, useRef, useState } from 'react';
 import { Brand, Waterfront } from './City';
@@ -71,6 +72,9 @@ export default function Workspace({
   const searchField = useRef(null);
   const drawer = useRef(null);
   const header = useRef(null);
+  const page = useRef(null);
+  const trigger = useRef(null);
+  const previousScreen = useRef(screen);
   const citizen = user.role === 'citizen';
   const admin = user.role === 'admin';
   const queue = citizen ? 'My complaints' : admin ? 'All complaints' : 'Department queue';
@@ -98,22 +102,51 @@ export default function Workspace({
         ['overdue', 'Overdue', () => filter('Overdue')]]),
     ['map', 'Map', () => go('map')],
   ];
-  const toggle = (key) => setPanel(panel === key ? '' : key);
+  function toggle(key, button) {
+    trigger.current = button;
+    setPanel(panel === key ? '' : key);
+  }
+  const pageTitle = t(titles[screen]);
+  useEffect(() => {
+    const originalTitle = document.title;
+    document.title = pageTitle + ' | CivicAI';
+    return () => { document.title = originalTitle; };
+  }, [pageTitle]);
+  useEffect(() => {
+    const mobile = window.matchMedia('(max-width: 900px)');
+    function resetNavigation() {
+      drawer.current.close();
+      setPanel(current => current === 'search' ? '' : current);
+    }
+    mobile.addEventListener('change', resetNavigation);
+    return () => mobile.removeEventListener('change', resetNavigation);
+  }, []);
   useEffect(() => {
     setPanel('');
     drawer.current.close();
     window.scrollTo({ top: 0, behavior: 'instant' });
+    if (previousScreen.current !== screen && !document.querySelector('dialog[open]')) {
+      page.current.focus({ preventScroll: true });
+    }
+    previousScreen.current = screen;
   }, [screen, status]);
   useEffect(() => {
     if (!panel) return;
-    if (panel === 'search') searchField.current?.focus();
+    const target = panel === 'search' ? searchField.current :
+      header.current.querySelector('.inbox-filters button[aria-pressed=true], .account-panel button');
+    target?.focus({ preventScroll: true });
     const dismiss = (e) => {
-      if (e.key === 'Escape' || !header.current?.contains(e.target)) setPanel('');
+      if (e.key === 'Escape') {
+        setPanel('');
+        trigger.current?.focus({ preventScroll: true });
+      } else if (!header.current?.contains(e.target)) setPanel('');
     };
     document.addEventListener('pointerdown', dismiss);
+    document.addEventListener('focusin', dismiss);
     document.addEventListener('keydown', dismiss);
     return () => {
       document.removeEventListener('pointerdown', dismiss);
+      document.removeEventListener('focusin', dismiss);
       document.removeEventListener('keydown', dismiss);
     };
   }, [panel]);
@@ -169,6 +202,11 @@ export default function Workspace({
   const inbox = useInbox(panel === 'updates', onInboxChange);
   return (
     <div className={'desk' + (compact ? ' compact-rail' : '')}>
+      <a className="skip-content" href="#workspace-content" onClick={event => {
+        event.preventDefault();
+        page.current.focus();
+        window.scrollTo({ top: 0, behavior: 'instant' });
+      }}>{t('Skip to content')}</a>
       <aside className="desk-rail">{navigation}</aside>
       <dialog
         ref={drawer}
@@ -193,14 +231,17 @@ export default function Workspace({
           >
             <Glyph name="menu" size={22} />
           </button>
-          <strong className="desk-title">{t(titles[screen])}</strong>
+          <strong className="desk-title">
+            <span className="page-label">{pageTitle}</span>
+            {overview && <span className="home-label">{t('Home')}</span>}
+          </strong>
           {overview && (
             <>
               <button
                 className="desk-control mobile-search"
                 aria-label={t('Search complaints')}
                 aria-expanded={panel === 'search'}
-                onClick={() => toggle('search')}
+                onClick={event => toggle('search', event.currentTarget)}
               >
                 <Glyph name="search" />
               </button>
@@ -230,7 +271,7 @@ export default function Workspace({
                 aria-label={t('Notifications') + ' · ' + inbox.unread + ' ' + t('Unread')}
                 title={t('Notifications')}
                 aria-expanded={panel === 'updates'}
-                onClick={() => toggle('updates')}
+                onClick={event => toggle('updates', event.currentTarget)}
               >
                 <Glyph name="bell" size={22} />
                 {inbox.unread > 0 && <span className="inbox-count">{inbox.unread}</span>}
@@ -239,10 +280,10 @@ export default function Workspace({
               className="desk-account"
               aria-expanded={panel === 'account'}
               aria-label={t('Account menu')}
-              onClick={() => toggle('account')}
+              onClick={event => toggle('account', event.currentTarget)}
             >
               <span>
-                {user.name
+                {displayName(user)
                   .trim()
                   .split(/\s+/)
                   .map((part) => part[0])
@@ -251,14 +292,14 @@ export default function Workspace({
                   .toUpperCase()}
               </span>
               <div>
-                <b>{user.name}</b>
-                <small>{t(user.role === 'staff' ? user.department : user.role)}</small>
+                <b>{displayName(user)}</b>
+                <small>{t(roleNames[user.role])}</small>
               </div>
               <Glyph name="down" size={16} />
             </button>
           </div>
           {panel === 'account' && (
-            <div className="desk-popup">
+            <div className="desk-popup account-panel">
               <button
                 onClick={() => {
                   setPanel('');
@@ -275,10 +316,15 @@ export default function Workspace({
             </div>
           )}
           {panel === 'updates' && (
-            <NotificationList inbox={inbox} open={report => { setPanel(''); open(report); }} />
+            <NotificationList inbox={inbox} open={report => {
+              trigger.current?.focus({ preventScroll: true });
+              setPanel('');
+              open(report);
+            }} />
           )}
         </header>
-        <div key={screen} className="desk-page">
+        <div key={screen} className="desk-page" ref={page} id="workspace-content" tabIndex={-1}
+          role="region" aria-label={pageTitle}>
           {children}
         </div>
       </main>

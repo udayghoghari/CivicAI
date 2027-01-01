@@ -1,11 +1,14 @@
+import priorityHours from '../shared/priorityHours.json';
 import { useLanguage } from './Language';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { categories, departments, departmentFor } from './complaintOptions';
 import { StatusBadge, PriorityBadge } from './ComplaintUI';
 import { useEvidence } from './hooks/useEvidence';
 import { ComplaintDetails, RepairFinding } from './components/ComplaintDetails';
+import { Deadline } from './components/ActivityTimeline';
+import { acceptedPhotos, photoError, validPhoto } from './photoPolicy';
 
-export function ComplaintModal({ complaint, user, staff, onClose, onSave }) {
+export function ComplaintModal({ complaint, user, onClose, onSave }) {
   const { t, date } = useLanguage();
 
   const dialog = useRef(null);
@@ -21,10 +24,15 @@ export function ComplaintModal({ complaint, user, staff, onClose, onSave }) {
   const [priority, setPriority] = useState(complaint.priority);
   const [department, setDepartment] = useState(complaint.department);
   const [category, setCategory] = useState(complaint.category);
-  const [assignedTo, setAssignedTo] = useState(complaint.assignedTo?._id || '');
+  const currentOwner = complaint.assignedTo?._id || '';
+  const eligibleOwner = complaint.candidates?.some(person =>
+    person._id === currentOwner && person.department === complaint.department);
+  const initialOwner = user.role === 'admin' && !eligibleOwner ? '' : currentOwner;
+  const [assignedTo, setAssignedTo] = useState(initialOwner);
   const [message, setMessage] = useState('');
   const canEdit = user.role !== 'citizen';
   const [proof, setProof] = useState(null);
+  const [invalidProof, setInvalidProof] = useState(false);
   const [comparison, setComparison] = useState('');
   const [preview, setPreview] = useState('');
   useEffect(() => {
@@ -39,6 +47,20 @@ export function ComplaintModal({ complaint, user, staff, onClose, onSave }) {
   const resolving =
     status === 'Resolved' && (complaint.status !== 'Resolved' || !complaint.resolutionPhoto);
   const review = complaint.manualReviewRequired;
+  const eligible = dept => (complaint.candidates || []).filter(person => person.department === dept);
+  const team = eligible(department);
+  const recommended = departmentFor[category];
+  const changed = status !== complaint.status || priority !== complaint.priority ||
+    category !== complaint.category || department !== complaint.department ||
+    assignedTo !== initialOwner || message.trim() || proof;
+
+  function routeTo(next) {
+    if (department !== next) {
+      const [first, second] = eligible(next);
+      setAssignedTo(first && first.rank !== second?.rank ? first._id : '');
+    }
+    setDepartment(next);
+  }
   const save = async (action) => {
     if (saving) return;
     setSaving(true);
@@ -53,7 +75,8 @@ export function ComplaintModal({ complaint, user, staff, onClose, onSave }) {
           ...(priority !== complaint.priority ? { priority } : {}),
           department,
           category,
-          assignedTo,
+          ...(user.role === 'admin' && (initialOwner === currentOwner || assignedTo || department !== complaint.department)
+            ? { assignedTo } : {}),
           message,
           manualReviewComplete: Boolean(review),
         }))
@@ -100,7 +123,7 @@ export function ComplaintModal({ complaint, user, staff, onClose, onSave }) {
           <PriorityBadge priority={complaint.priority} />
           <span className="modal-category">{t(complaint.category)}</span>
           {complaint.manualReviewRequired && (
-            <span className="review-needed-chip">{t('ADMIN MANUAL REVIEW REQUIRED')}</span>
+            <span className="review-needed-chip">{t('Municipal Officer review required')}</span>
           )}
         </div>
         {complaint.manualReviewRequired && (
@@ -114,30 +137,22 @@ export function ComplaintModal({ complaint, user, staff, onClose, onSave }) {
           <aside className="detail-side">
             <div className="detail-block">
               <small>{t('CURRENT TEAM')}</small>
-              <p className="team-name">{review ? t('Admin review') : t(complaint.department)}</p>
+              <p className="team-name">{review ? t('Municipal Officer review') : t(complaint.department)}</p>
               {complaint.assignedTo?.name && (
                 <p>
                   {t('Assigned to')} {complaint.assignedTo.name}
                 </p>
               )}
-              {complaint.dueAt && complaint.status !== 'Resolved' && (
-                <p>
-                  {new Date(complaint.dueAt) < new Date() ? t('Overdue since') : t('Target date')}{' '}
-                  {date(complaint.dueAt)}
-                </p>
-              )}
-              {complaint.escalatedAt && complaint.status !== 'Resolved' && (
-                <p className="review-needed-chip">{t('Escalated')} · {date(complaint.escalatedAt)}</p>
-              )}
+              <Deadline complaint={complaint} />
               {complaint.supportCount > 0 && (
                 <p>
-                  {t('Residents supporting this issue ·')} {complaint.supportCount}
+                  {t('Citizens supporting this issue ·')} {complaint.supportCount}
                 </p>
               )}
             </div>
             {complaint.confirmedAt ? (
               <p>
-                {t('Resident confirmed the repair on')} {date(complaint.confirmedAt)}.
+                {t('Citizen confirmed the repair on')} {date(complaint.confirmedAt)}.
               </p>
             ) : canEdit ? (
               <div className="edit-controls" inert={saving ? '' : undefined}>
@@ -149,6 +164,7 @@ export function ComplaintModal({ complaint, user, staff, onClose, onSave }) {
                       onChange={(e) => {
                         setStatus(e.target.value);
                         setProof(null);
+                        setInvalidProof(false);
                       }}
                     >
                       <option value="Pending">{t('Pending')}</option>
@@ -162,9 +178,17 @@ export function ComplaintModal({ complaint, user, staff, onClose, onSave }) {
                     {t('After-photo (required, up to 10 MB)')}
                     <input
                       type="file"
-                      accept="image/jpeg,image/png,image/webp"
-                      onChange={(e) => setProof(e.target.files[0])}
+                      accept={acceptedPhotos}
+                      aria-invalid={invalidProof}
+                      onChange={(event) => {
+                        const file = event.target.files[0];
+                        const invalid = Boolean(file && !validPhoto(file));
+                        if (invalid) event.target.value = '';
+                        setInvalidProof(invalid);
+                        setProof(invalid ? null : file || null);
+                      }}
                     />
+                    {invalidProof && <span role="alert" className="auth-error">{t(photoError)}</span>}
                   </label>
                 )}
                 {resolving && preview && (
@@ -189,8 +213,7 @@ export function ComplaintModal({ complaint, user, staff, onClose, onSave }) {
                         value={category}
                         onChange={(e) => {
                           setCategory(e.target.value);
-                          setDepartment(departmentFor[e.target.value]);
-                          setAssignedTo('');
+                          routeTo(departmentFor[e.target.value]);
                         }}
                       >
                         {categories.map((item) => (
@@ -202,20 +225,22 @@ export function ComplaintModal({ complaint, user, staff, onClose, onSave }) {
                     </label>
                     <label>
                       {t('Priority')}
-                      <select value={priority} onChange={(e) => setPriority(e.target.value)}>
-                        <option value="Low">{t('Low')}</option>
-                        <option value="Medium">{t('Medium')}</option>
-                        <option value="High">{t('High')}</option>
+                      <select value={priority} name="priority"
+                        disabled={complaint.status !== 'Resolved' && Boolean(complaint.escalatedAt || Date.parse(complaint.dueAt) <= Date.now())}
+                        onChange={(e) => setPriority(e.target.value)}>
+                        {Object.entries(priorityHours).map(([level, hours]) => (
+                          <option key={level} value={level}>
+                            {t(level)} · {hours === 24 ? t('24 hours') : t(hours / 24 + ' days')}
+                          </option>
+                        ))}
                       </select>
                     </label>
                     <label>
                       {t('Department')}
                       <select
                         value={department}
-                        onChange={(e) => {
-                          setDepartment(e.target.value);
-                          setAssignedTo('');
-                        }}
+                        name="department"
+                        onChange={(e) => routeTo(e.target.value)}
                       >
                         {review && (
                           <option value="Admin Review" disabled>
@@ -230,18 +255,31 @@ export function ComplaintModal({ complaint, user, staff, onClose, onSave }) {
                       </select>
                     </label>
                     <label>
-                      {t('Assign staff member')}
-                      <select value={assignedTo} onChange={(e) => setAssignedTo(e.target.value)}>
+                      {t('Assign Department Officer')}
+                      <select name="assignedTo" disabled={!team.length} value={assignedTo}
+                        onChange={(e) => setAssignedTo(e.target.value)}>
                         <option value="">{t('Unassigned')}</option>
-                        {staff
-                          .filter((person) => person.department === department)
-                          .map((person) => (
+                        {team.map((person) => (
                             <option key={person._id} value={person._id}>
                               {person.name}
                             </option>
                           ))}
                       </select>
                     </label>
+                    <div className="route-preview" aria-live="polite">
+                      {department !== recommended && (
+                        <button type="button" onClick={() => routeTo(recommended)}>
+                          {t('Use suggested department')} · {t(recommended)}
+                        </button>
+                      )}
+                      {departments.includes(department) && (
+                        <>
+                          <strong>{t('Destination')}</strong>
+                          <span>{t(department)} · {team.find(person => person._id === assignedTo)?.name || t('Unassigned')}</span>
+                          {!team.length && <span>{t('No officer covers this location in this department.')}</span>}
+                        </>
+                      )}
+                    </div>
                   </>
                 )}
                 {saving && resolving && <p className="analysis-wait" role="status">{t('Comparing photos…')}</p>}
@@ -253,13 +291,13 @@ export function ComplaintModal({ complaint, user, staff, onClose, onSave }) {
                     required={Boolean(comparison)}
                     value={message}
                     onChange={(e) => setMessage(e.target.value)}
-                    placeholder={t('Add a note for the resident')}
+                    placeholder={t('Add a note for the citizen')}
                   />
                 </label>
                 <button
                   className="primary-button save-update"
                   disabled={
-                    saving || (review && !departments.includes(department)) || (resolving && !proof) ||
+                    saving || (!review && !changed) || (review && !departments.includes(department)) || (resolving && !proof) ||
                     (comparison && !message.trim())
                   }
                   onClick={() => save()}
@@ -270,6 +308,8 @@ export function ComplaintModal({ complaint, user, staff, onClose, onSave }) {
                     : resolving ? t('Check repair and save')
                     : review
                       ? t('Complete review & route report')
+                      : status === 'In Progress' && complaint.status === 'Pending'
+                      ? t('Start work')
                       : t('Save update')}
                 </button>
               </div>
@@ -307,7 +347,7 @@ export function ComplaintModal({ complaint, user, staff, onClose, onSave }) {
             ) : (
               <p>
                 {review
-                  ? t('An administrator will check your report before assignment.')
+                  ? t('A Municipal Officer will check your report before assignment.')
                   : t('Check the activity timeline for updates.')}
               </p>
             )}

@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1260" viewBox="0 0 1600 1260" role="img" aria-labelledby="title description">
+  <title id="title">CivicAI complaint handling flowchart</title>
+  <desc id="description">A clear report goes to a department. If the checks disagree, the citizen can edit the draft or request Municipal Officer review. Department Officers attach repair evidence and the citizen can confirm or reopen the report.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="strokeWidth"><path d="M0 0L10 5L0 10z" fill="#536a5d"/></marker>
+    <marker id="arrowAmber" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="strokeWidth"><path d="M0 0L10 5L0 10z" fill="#a56626"/></marker>
+    <style>
+      text { font-family: "Segoe UI", Arial, sans-serif; fill: #173d2f; }
+      .title { font-size: 38px; font-weight: 700; letter-spacing: .3px; }
+      .subtitle { font-size: 19px; fill: #5a6d62; }
+      .step { fill: #f5f8f3; stroke: #b6c7b5; stroke-width: 2; }
+      .municipal { fill: #fff6e9; stroke: #e2bd83; stroke-width: 2; }
+      .result { fill: #e7f2e8; stroke: #9db89e; stroke-width: 2; }
+      .label { font-size: 20px; font-weight: 650; text-anchor: middle; }
+      .detail { font-size: 15px; fill: #5a6d62; text-anchor: middle; }
+      .path { fill: none; stroke: #536a5d; stroke-width: 3; marker-end: url(#arrow); }
+      .path-municipal { fill: none; stroke: #a56626; stroke-width: 3; marker-end: url(#arrowAmber); }
+      .branch { font-size: 16px; font-weight: 700; }
+      .column-title { font-size: 19px; font-weight: 700; letter-spacing: 1px; }
+      .note { font-size: 14px; fill: #62746a; }
+    </style>
+  </defs>
+  <rect x="0" y="0" width="1600" height="1260" fill="#ffffff"/>
+  <text x="80" y="75" class="title">CivicAI | Complaint handling flow</text>
+  <text x="80" y="110" class="subtitle">The citizen can correct a mismatch before CivicAI saves the report.</text>
+
+  <rect x="520" y="145" width="560" height="82" rx="18" class="step"/>
+  <text x="800" y="180" class="label">Citizen enters issue, category and location</text>
+  <text x="800" y="205" class="detail">Maharashtra city · area · sector · description</text>
+  <path d="M800 227V258" class="path"/>
+
+  <rect x="520" y="260" width="560" height="82" rx="18" class="step"/>
+  <text x="800" y="295" class="label">Citizen adds one photo</text>
+  <text x="800" y="320" class="detail">The photo and AI suggestions can be checked before submitting</text>
+  <path d="M800 342V373" class="path"/>
+
+  <rect x="520" y="375" width="560" height="72" rx="18" class="result"/>
+  <text x="800" y="419" class="label">Citizen submits the report</text>
+  <path d="M800 447V480" class="path"/>
+
+  <polygon points="800,480 1010,570 800,660 590,570" fill="#f5f8f3" stroke="#9db89e" stroke-width="2.5"/>
+  <text x="800" y="557" class="label">Can AI route this report</text>
+  <text x="800" y="584" class="label">with a clear, matching category?</text>
+  <text x="800" y="612" class="detail">Checked on submission</text>
+
+  <text x="455" y="690" class="branch">YES · clear match</text>
+  <text x="885" y="690" class="branch" fill="#8a541f">NO · pause before saving</text>
+  <path d="M640 585C520 620 380 650 350 710" class="path"/>
+  <path d="M960 585C1080 620 1210 650 1240 710" class="path-municipal"/>
+
+  <rect x="100" y="715" width="500" height="90" rx="18" class="result"/>
+  <text x="350" y="753" class="label">Department queue</text>
+  <text x="350" y="779" class="detail">Report is routed to the matching civic team</text>
+  <path d="M350 805V850" class="path"/>
+
+  <rect x="100" y="852" width="500" height="90" rx="18" class="step"/>
+  <text x="350" y="890" class="label">Department Officer handles the issue</text>
+  <text x="350" y="916" class="detail">Record progress and update the status</text>
+  <path d="M350 942V987" class="path"/>
+
+  <rect x="100" y="989" width="500" height="90" rx="18" class="result"/>
+  <text x="350" y="1027" class="label">Citizen checks the repair photo</text>
+  <text x="350" y="1053" class="detail">Confirm the repair or reopen with a reason</text>
+
+  <rect x="1000" y="715" width="500" height="90" rx="18" class="municipal"/>
+  <text x="1250" y="753" class="label">Citizen chooses the next step</text>
+  <text x="1250" y="779" class="detail">Edit and retry, or request manual review</text>
+  <path d="M1250 805V850" class="path-municipal"/>
+
+  <rect x="1000" y="852" width="500" height="90" rx="18" class="municipal"/>
+  <text x="1250" y="890" class="label">Municipal Officer reviews the report</text>
+  <text x="1250" y="916" class="detail">Review the AI suggestion and citizen-selected category</text>
+  <path d="M1250 942V987" class="path-municipal"/>
+
+  <rect x="1000" y="989" width="500" height="90" rx="18" class="municipal"/>
+  <text x="1250" y="1027" class="label">Confirm category and department</text>
+  <text x="1250" y="1053" class="detail">Then selects “Complete review &amp; route report”</text>
+  <path d="M1250 1079V1122" class="path-municipal"/>
+
+  <rect x="1000" y="1124" width="500" height="75" rx="18" class="result"/>
+  <text x="1250" y="1156" class="label">Department Officer updates the Citizen</text>
+  <text x="1250" y="1181" class="detail">The report becomes visible to its assigned department</text>
+
+  <text x="80" y="1225" class="note">A mismatch leaves the draft on the form. Only an explicit request sends it to the Municipal Officer queue.</text>
+</svg>

@@ -1,0 +1,302 @@
+[
+  {
+    "file": "Damaged_benches10.jpg",
+    "expected": "Other",
+    "author": "Rhododendrites",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Bench_missing_a_board.jpg",
+    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/97/Bench_missing_a_board.jpg/960px-Bench_missing_a_board.jpg",
+    "sha256": "b70e9b8fcaac7545a2072f65ac6ef338dc6d3d8c36a79ea6da83b7376a9bba38"
+  },
+  {
+    "file": "Damaged_benches13.jpg",
+    "expected": "Other",
+    "author": "Tiia Monto",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Broken_seat.jpg",
+    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/79/Broken_seat.jpg/960px-Broken_seat.jpg",
+    "sha256": "04b476c7cfdeec35d546ca03b3c4f97db73fea68520890fa2e2757625637f73b"
+  },
+  {
+    "file": "Damaged_benches17.jpg",
+    "expected": null,
+    "author": "Humphrey Bolton",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Derelict_seat_near_Ganny_Lock,_Brighouse_-_geograph.org.uk_-_6348880.jpg",
+    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/30/Derelict_seat_near_Ganny_Lock%2C_Brighouse_-_geograph.org.uk_-_6348880.jpg/960px-Derelict_seat_near_Ganny_Lock%2C_Brighouse_-_geograph.org.uk_-_6348880.jpg",
+    "sha256": "9db61f042f14504b9cdc2435ff0401f2aabdb02be02bc4c87999d48148ec2091"
+  },
+  {
+    "file": "Damaged_benches2.jpg",
+    "expected": null,
+    "author": "Shaun Butler",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Alcohol_fuelled_vandalism%5E_-_geograph.org.uk_-_920696.jpg",
+    "image": "https://upload.wikimedia.org/wikipedia/commons/b/bc/Alcohol_fuelled_vandalism%5E_-_geograph.org.uk_-_920696.jpg",
+    "sha256": "bd8644fcf0986c45c33b943897ca9d488adc3a87b67f588004fd9a209723e2a6"
+  },
+  {
+    "file": "Damaged_benches7.jpg",
+    "expected": "Other",
+    "author": "Aljoscha Marcel Everding",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Bankencrash_2008.jpg",
+    "image": "https://upload.wikimedia.org/wikipedia/commons/6/65/Bankencrash_2008.jpg",
+    "sha256": "ad40e9d4c1aa6c69607fc1de3afbbaedd83b023332a5fa44b8bddf6775c584d5"
+  },
+  {
+    "file": "Damaged_street_lights12.jpg",
+    "expected": "Streetlights",
+    "author": "Niera",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:A_fallen_street_light_pole.jpg",
+    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5f/A_fallen_street_light_pole.jpg/960px-A_fallen_street_light_pole.jpg",
+    "sha256": "ca72290797695868992385f234547a89e5359c6f1f6a55d874732be44e183c8f"
+  },
+  {
+    "file": "Damaged_street_lights14.jpg",
+    "expected": null,
+    "author": "Laima Gūtmane (simka…",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Broken_lantern_-_panoramio.jpg",
+    "image": "https://upload.wikimedia.org/wikipedia/commons/e/ea/Broken_lantern_-_panoramio.jpg",
+    "sha256": "f6d4f6bc9a6677a494ea91761134259ac7fed1d5dad6d8f08e9ce16db8df4948"
+  },
+  {
+    "file": "Damaged_street_lights17.jpg",
+    "expected": null,
+    "author": "Jules Verne Times Two",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Damaged_lamp_post,_Fira,_Santorini,_Greece_(approx._GPS_location)_julesvernex2.jpg",
+    "image": "https://upload.wikimedia.org/wikipedia/commons/c/c3/Damaged_lamp_post%2C_Fira%2C_Santorini%2C_Greece_%28approx._GPS_location%29_julesvernex2.jpg",
+    "sha256": "8fc5806e244cb5ea1b864e4f3f1c89c85a6672f4cf33110727a3c75718730e73"
+  },
+  {
+    "file": "Damaged_street_lights18.jpg",
+    "expected": "Streetlights",
+    "author": "Joxemai",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Damaged_light_donostia.JPG",
+    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/df/Damaged_light_donostia.JPG/960px-Damaged_light_donostia.JPG",
+    "sha256": "6ea8fdb6e250730717cc2981688be67e5621b40c56dab760469cca92e4ab6216"
+  },
+  {
+    "file": "Damaged_street_lights19.jpg",
+    "expected": "Streetlights",
+    "author": "Jay Dobkin",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Decapitated_lamppost_in_Central_Park_01.jpg",
+    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fe/Decapitated_lamppost_in_Central_Park_01.jpg/960px-Decapitated_lamppost_in_Central_Park_01.jpg",
+    "sha256": "81de4abd9b2ca0e34fd24b120b57a1dbf4cbf93bfea3a7ac4612c978ca56d15d"
+  },
+  {
+    "file": "Damaged_street_lights2.jpg",
+    "expected": "Streetlights",
+    "author": "Famartin",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:2026-11-28_15_47_18_A_fallen_street_light_along_Willis_Drive_in_the_Mountainview_section_of_Ewing_Township,_Mercer_County,_New_Jersey.jpg",
+    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f5/2026-11-28_15_47_18_A_fallen_street_light_along_Willis_Drive_in_the_Mountainview_section_of_Ewing_Township%2C_Mercer_County%2C_New_Jersey.jpg/960px-2026-11-28_15_47_18_A_fallen_street_light_along_Willis_Drive_in_the_Mountainview_section_of_Ewing_Township%2C_Mercer_County%2C_New_Jersey.jpg",
+    "sha256": "aa1e4b6d9e5120620575d0de1355d2e15f73a9f21c8a73e050811e81163e522b"
+  },
+  {
+    "file": "Damaged_street_lights29.jpg",
+    "expected": "Streetlights",
+    "author": "Aethonatic",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "source": "https://commons.wikimedia.org/wiki/File:Tilting_street_light_-_17_August_2026.jpg",
+    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/eb/Tilting_street_light_-_17_August_2026.jpg/960px-Tilting_street_light_-_17_August_2026.jpg",
+    "sha256": "17ca7db463cc614d7b71f58a5478c4b68718904ac203b35bbee7ae5e7353cbaa"
+  },
+  {
+    "file": "Damaged_street_lights31.jpg",
+    "expected": "Streetlights",
+    "author": "Kürschner (talk) 17:03, 13 March 2024 (UTC)",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "source": "https://commons.wikimedia.org/wiki/File:Umgest%C3%BCrzte_Laterne_vor_dem_Rathaus_D%C3%BCsseldorf,_13_M%C3%A4rz_2024_(1).JPG",
+    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/67/Umgest%C3%BCrzte_Laterne_vor_dem_Rathaus_D%C3%BCsseldorf%2C_13_M%C3%A4rz_2024_%281%29.JPG/960px-Umgest%C3%BCrzte_Laterne_vor_dem_Rathaus_D%C3%BCsseldorf%2C_13_M%C3%A4rz_2024_%281%29.JPG",
+    "sha256": "d3a7fe64ce3b16b121670f5f27da9d5cfcde58ab8bb6c11ceb891b6b8d267eec"
+  },
+  {
+    "file": "Damaged_traffic_signals1.jpg",
+    "expected": "Other",
+    "author": "Famartin",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:2026-10-18_09_05_42_A_damaged_traffic_signal_after_a_traffic_accident_along_Mercer_County_Route_579_(Bear_Tavern_Road)_at_Mountain_View_Road_in_the_Mountainview_section_of_Ewing_Township,_Mercer_County,_New_Jersey.jpg",
+    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/18/2026-10-18_09_05_42_A_damaged_traffic_signal_after_a_traffic_accident_along_Mercer_County_Route_579_%28Bear_Tavern_Road%29_at_Mountain_View_Road_in_the_Mountainview_section_of_Ewing_Township%2C_Mercer_County%2C_New_Jersey.jpg/960px-thumbnail.jpg",
+    "sha256": "0e0fe46c3a51ef5f5798069b2666ae6918337cfea1ddeb751766e05486da7d96"
+  },
+  {
+    "file": "Damaged_traffic_signals13.jpg",
+    "expected": null,
+    "author": "Mjrmtg",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "source": "https://commons.wikimedia.org/wiki/File:Hurricane_Helene,_Valdosta,_damaged_leaning_traffic_signal_N_Oak_St_Gornto_Rd_dashcam.jpg",
+    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/47/Hurricane_Helene%2C_Valdosta%2C_damaged_leaning_traffic_signal_N_Oak_St_Gornto_Rd_dashcam.jpg/960px-Hurricane_Helene%2C_Valdosta%2C_damaged_leaning_traffic_signal_N_Oak_St_Gornto_Rd_dashcam.jpg",
+    "sha256": "ac2ab71c52077223b33a196c88c165080c70df8af69fe34413c28efd284a30b7"
+  },
+  {
+    "file": "Damaged_traffic_signals4.jpg",
+    "expected": "Other",
+    "author": "Z thomas",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Ampelfalschrum_2018_-_1.jpg",
+    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b4/Ampelfalschrum_2018_-_1.jpg/960px-Ampelfalschrum_2018_-_1.jpg",
+    "sha256": "ae8114ea79292f1d06b989915bac61a622ad2f1532c1a909a238b95914eb2d8b"
+  },
+  {
+    "file": "Damaged_traffic_signals9.jpg",
+    "expected": null,
+    "author": "Aethonatic",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "source": "https://commons.wikimedia.org/wiki/File:Damaged_traffic_light_-_11_October_2026.jpg",
+    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d2/Damaged_traffic_light_-_11_October_2026.jpg/960px-Damaged_traffic_light_-_11_October_2026.jpg",
+    "sha256": "10f511a000340874d29127cc3d616630aeb01764a555ccaf2cbc3e06b9913303"
+  },
+  {
+    "file": "Pipe_bursts1.jpg",
+    "expected": null,
+    "author": "Jordiferrer",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:2016_Canonada_d%27aigua_rebentada_al_carrer_Ganduxer_01.jpg",
+    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/45/2016_Canonada_d%27aigua_rebentada_al_carrer_Ganduxer_01.jpg/960px-2016_Canonada_d%27aigua_rebentada_al_carrer_Ganduxer_01.jpg",
+    "sha256": "bf920067fc97e86718ec2528d7822fa107601db64216874a0018d8d96f928ce8"
+  },
+  {
+    "file": "Pipe_bursts16.jpg",
+    "expected": null,
+    "author": "CEphoto, Uwe Aranas",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Pipe-burst-after-erosion-in-a-steam-pipeline-01.jpg",
+    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4a/Pipe-burst-after-erosion-in-a-steam-pipeline-01.jpg/960px-Pipe-burst-after-erosion-in-a-steam-pipeline-01.jpg",
+    "sha256": "f357558537ca357fd5ee4b1356c76860e7e1bb9667bc26a3cff6dacde0ee080b"
+  },
+  {
+    "file": "Pipe_bursts4.jpg",
+    "expected": "Water",
+    "author": "Chief Mass Communication Specialist Daniel Sanford",
+    "license": "Public domain",
+    "licenseUrl": "https://commons.wikimedia.org/wiki/File:A_damaged_water_pipe_shoots_into_the_air_after_a_tsunami_triggered_by_a_8_9_magnitude_earthquake_off_the_Northeastern_coast_of_Japan.jpg#Licensing",
+    "source": "https://commons.wikimedia.org/wiki/File:A_damaged_water_pipe_shoots_into_the_air_after_a_tsunami_triggered_by_a_8_9_magnitude_earthquake_off_the_Northeastern_coast_of_Japan.jpg",
+    "image": "https://upload.wikimedia.org/wikipedia/commons/d/d5/A_damaged_water_pipe_shoots_into_the_air_after_a_tsunami_triggered_by_a_8_9_magnitude_earthquake_off_the_Northeastern_coast_of_Japan.jpg",
+    "sha256": "65b1152944eee39bb2de01881d6da6c27d4b91f31d3c2fcd83670ff6bbb9e47f"
+  },
+  {
+    "file": "Pipe_bursts5.jpg",
+    "expected": "Water",
+    "author": "zeevveez from Jerusalem, Israel",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:A_Pipe_Burst_(8604787549).jpg",
+    "image": "https://upload.wikimedia.org/wikipedia/commons/3/30/A_Pipe_Burst_%288604787549%29.jpg",
+    "sha256": "299a7a18590f48d6bb69dbc9117561692c8fcf1efa2765b129fe92d2ebab9847"
+  },
+  {
+    "file": "Water_leakage22.jpg",
+    "expected": "Water",
+    "author": "Mark Cross",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Fire_Hydrant_with_Defective_Temporary_Meter.jpg",
+    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/37/Fire_Hydrant_with_Defective_Temporary_Meter.jpg/960px-Fire_Hydrant_with_Defective_Temporary_Meter.jpg",
+    "sha256": "5e4458a9fb2f13b6fe3675c9db45fdf15fe00541e9abe6cb42890db454460e04"
+  },
+  {
+    "file": "Water_leakage28.jpg",
+    "expected": null,
+    "author": "Shamrock Lee",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Leak_in_rusted_pipe_bottom_view.jpg",
+    "image": "https://upload.wikimedia.org/wikipedia/commons/d/d7/Leak_in_rusted_pipe_bottom_view.jpg",
+    "sha256": "d8726295f6354cec2a670338787d1ababbc920c5eeaef8ad3875eaef0326ea24"
+  },
+  {
+    "file": "Water_leakage29.jpg",
+    "expected": null,
+    "author": "rcrhee",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Leaky_Water_Pipe_%3D_Animal_Oasis_(Kenya,_Day_2).jpg",
+    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5f/Leaky_Water_Pipe_%3D_Animal_Oasis_%28Kenya%2C_Day_2%29.jpg/960px-Leaky_Water_Pipe_%3D_Animal_Oasis_%28Kenya%2C_Day_2%29.jpg",
+    "sha256": "ca7e8a3e170007d04103bbe69e21764758912a32b004fb80c346802a827761ef"
+  },
+  {
+    "file": "Water_leakage35.jpg",
+    "expected": "Water",
+    "author": "Bart Everson",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Spurting_Sidewalk_-_New_Orleans,_October_2022.jpg",
+    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/09/Spurting_Sidewalk_-_New_Orleans%2C_October_2022.jpg/960px-Spurting_Sidewalk_-_New_Orleans%2C_October_2022.jpg",
+    "sha256": "4af2c65d9011044e0719c941967e9a6a68a125d27238a6c2ea696a2af0805500"
+  },
+  {
+    "file": "Water_leakage39.jpg",
+    "expected": null,
+    "author": "Thomas Booker (CoderThomasB)",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:The_water_leak_at_Camberwell_Place_is_fixed_2022-10-10_1.jpg",
+    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a6/The_water_leak_at_Camberwell_Place_is_fixed_2022-10-10_1.jpg/960px-The_water_leak_at_Camberwell_Place_is_fixed_2022-10-10_1.jpg",
+    "sha256": "c0b800d5b965065462ae93c8448e5c80e6a9ab031bd66c163923d2c86517da63"
+  },
+  {
+    "file": "Water_leakage44.jpg",
+    "expected": "Unclear photo",
+    "author": "Lewis Clarke",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Tiverton_,_Bampton_Street_Water_Leak_-_geograph.org.uk_-_1436412.jpg",
+    "image": "https://upload.wikimedia.org/wikipedia/commons/c/c7/Tiverton_%2C_Bampton_Street_Water_Leak_-_geograph.org.uk_-_1436412.jpg",
+    "sha256": "4a18c36d25482829d721a65f76e2efbeac6df6553ffba0151b1482b653c93756"
+  },
+  {
+    "file": "Water_leakage8.jpg",
+    "expected": "Unclear photo",
+    "author": "Thomas Booker (CoderThomasB)",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:A_photo_of_a_water_leak_on_Camberwell_Place_2022-10-08_1.jpg",
+    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/43/A_photo_of_a_water_leak_on_Camberwell_Place_2022-10-08_1.jpg/960px-A_photo_of_a_water_leak_on_Camberwell_Place_2022-10-08_1.jpg",
+    "sha256": "5d94aabac832f31d24d5e504416116711979095ab81dfb3f5f095480e439caa9"
+  },
+  {
+    "file": "Water_main_breaks16.jpg",
+    "expected": null,
+    "author": "Schwede66",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Peacock_Street_water_main_break_984.jpg",
+    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/06/Peacock_Street_water_main_break_984.jpg/960px-Peacock_Street_water_main_break_984.jpg",
+    "sha256": "40080879b9015199ce4ac7ca20f5c1e002506535d1954c904c69eed15df2df60"
+  },
+  {
+    "file": "Water_main_breaks8.jpg",
+    "expected": null,
+    "author": "Nickw25",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Burst_Water_Main_in_Melbourne_July_2019.jpg",
+    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f0/Burst_Water_Main_in_Melbourne_July_2019.jpg/960px-Burst_Water_Main_in_Melbourne_July_2019.jpg",
+    "sha256": "442bda38e51d3f8ff787725c19992d61c48f1f944d1bd8e7e4a41c7e7951927b"
+  }
+]

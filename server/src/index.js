@@ -63,7 +63,7 @@ if (require.main === module) {
       try {
         await require('./services/startOllama').ensureOllama();
       } catch (error) {
-        console.warn('Ollama unavailable:', error.message, 'CivicAI will use local fallback and admin review.');
+        console.warn('Ollama unavailable:', error.message, 'CivicAI will use local fallback and Municipal Officer review.');
       }
     })
     .then(() => app.listen(port, host, () => console.log(`CivicAI API listening on http://${host}:${port}`))

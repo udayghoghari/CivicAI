@@ -2,7 +2,7 @@ import { useLanguage } from '../Language';
 import { Icon } from '../ComplaintUI';
 import { locationForSubmit } from '../locations';
 
-export function ReportReviewSummary({ fields, preview, point, shareTitle, edit }) {
+export function ReportReviewSummary({ fields, preview, point, user, edit }) {
   const { t, place } = useLanguage();
   const { city, area, sector } = locationForSubmit(fields);
   const location = [place(city), place(area), t(sector)].filter(Boolean).join(' · ');
@@ -37,7 +37,14 @@ export function ReportReviewSummary({ fields, preview, point, shareTitle, edit }
       </section>
       <div className="report-visibility">
         <Icon name="list" size={18} />
-        {t(shareTitle ? 'Shared with residents for +1 support' : 'Hidden from the community list')}
+        <div>
+          <strong>{user.anonymousMode ? user.anonymousAlias : t('Name visible to Department Officers')}</strong>
+          {!user.anonymousMode && (user.showName || user.showLocality) && (
+            <div>{t('Reporter')} · {[user.showName && user.name, user.showLocality && user.area,
+              user.showLocality && user.sector].filter(Boolean).join(' · ')}</div>
+          )}
+          <div>{t('The community sees a summary after routing. Manage anonymous mode in your profile.')}</div>
+        </div>
       </div>
     </div>
   );

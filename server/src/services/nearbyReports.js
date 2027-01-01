@@ -1,8 +1,9 @@
 const Complaint = require('../models/Complaint');
 const { matchReport, communityItem } = require('./community');
 
-const shareable = { shareTitle: true, manualReviewRequired: { $ne: true }, status: { $ne: 'Resolved' } };
-const publicFields = 'title category city area sector priority status citizen supporters';
+const visibleToCommunity = { shareTitle: true, manualReviewRequired: { $ne: true } };
+const shareable = { ...visibleToCommunity, status: { $ne: 'Resolved' } };
+const publicFields = 'reference anonymousAlias publicName publicLocality title category city area sector priority status citizen supporters';
 
 async function findMatches(draft, userId) {
   const candidates = await Complaint.find({
@@ -24,4 +25,4 @@ async function findMatches(draft, userId) {
     .slice(0, 5);
 }
 
-module.exports = { findMatches, shareable, publicFields };
+module.exports = { visibleToCommunity, findMatches, shareable, publicFields };

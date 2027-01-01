@@ -3,9 +3,173 @@ const assert = require('node:assert/strict');
 const { coordinates, matchReport, communityItem } = require('../src/services/community');
 const { reviewReasons } = require('../src/services/review');
 const { interpret } = require('../src/services/imageCategory');
-const { parseResult, askLocal } = require('../src/services/localVision');
+const { parseResult, askLocal, secondOpinion } = require('../src/services/localVision');
 const sharp = require('sharp');
 const { draftFromPhoto } = require('../src/services/photoDraft');
+const { interpretRepair, compareRepair, samePhoto } = require('../src/services/repairReview');
+const { inspectFixture, candidate } = require('../src/services/fixtureReview');
+
+test('public fixture inspection needs matching visible damage and retains department review', async () => {
+  const primary = { subject: 'public_scene', category: 'Unclear photo', evidence: 'uncertain',
+    scene: 'A park bench beside a paved path.', model: 'qwen3-vl:8b-instruct', confidence: null };
+  const check = { object: 'bench', condition: 'broken', evidence: 'clear',
+    observation: 'The bench has a snapped wooden slat.' };
+  const run = changes => inspectFixture(primary, 'photo', 'English', async (_, messages) => {
+    assert.deepEqual(messages[1].images, ['photo']);
+    assert.ok(!messages[1].content.includes(primary.scene));
+    return JSON.stringify({ ...check, ...changes });
+  });
+  const result = await run({});
+  assert.equal(result.category, 'Other');
+  assert.equal(result.scene, check.observation);
+  assert.equal(result.evidence, 'clear');
+  assert.ok(reviewReasons('Other', { category: 'Other', confidence: 0.95 }, result,
+    { status: 'no_strong_ai_signal' }).includes('The issue needs a department decision'));
+  for (const change of [{ condition: 'intact' }, { condition: 'uncertain' }, { object: 'signal' },
+    { evidence: 'uncertain' }, { observation: ' ' }, { observation: 'The bench is not broken.' },
+    { observation: 'A bench in the park.' }]) assert.equal(await run(change), primary);
+  assert.equal(await inspectFixture(primary, 'photo', 'English', async () => 'invalid'), primary);
+  assert.equal(await inspectFixture(primary, 'photo', 'English', async () => { throw Error('offline'); }), primary);
+});
+
+test('fixture checks skip private photos and known categories across languages', () => {
+  const base = { subject: 'public_scene', category: 'Unclear photo', scene: 'A traffic signal' };
+  for (const [scene, expected] of [['A pedestrian crossing light', 'signal'], ['बेंच तुटली आहे', 'bench'],
+    ['बस स्टॉप का शेड', 'shelter'], ['झूला', 'playground'], ['A loose handrail', 'railing']])
+    assert.equal(candidate({ ...base, scene }), expected);
+  for (const change of [{ subject: 'personal_or_indoor' }, { subject: 'screen_or_document' },
+    { subject: 'indistinct' }, { category: 'Roads' }, { scene: 'A traffic jam beside a lamp post' }])
+    assert.equal(candidate({ ...base, ...change }), undefined);
+});
+
+test('a second look requires visible damage for each public object', async () => {
+  const examples = [
+    ['signal', 'A pedestrian crossing light', 'A detached signal box hangs from the pole.', 'English'],
+    ['bench', 'एक लाकडी बाक आहे', 'बाकाचा एक पाय तुटला आहे.', 'Marathi'],
+    ['shelter', 'बस स्टॉप', 'बस स्टॉप का शीशा टूट गया है।', 'Hindi'],
+    ['playground', 'A playground', 'The slide has a cracked side panel.', 'English'],
+    ['railing', 'A handrail', 'The handrail is detached from its support.', 'English'],
+  ];
+  for (const [object, scene, observation, language] of examples) {
+    const primary = { subject: 'public_scene', category: 'Unclear photo', scene };
+    const result = await inspectFixture(primary, 'image', language, async (_, messages) => {
+      assert.ok(messages[1].content.includes(language));
+      return JSON.stringify({ object, observation, condition: 'broken', evidence: 'clear' });
+    });
+    assert.equal(result.category, 'Other');
+    assert.equal(result.scene, observation);
+  }
+});
+
+test('small compression changes and real localized changes are treated differently', async () => {
+  const gradient = Buffer.from(Array.from({ length: 96 * 96 }, (_, i) => (i % 96) * 2));
+  const make = data => sharp(data, { raw: { width: 96, height: 96, channels: 1 } }).png().toBuffer();
+  const original = await make(gradient);
+  const compressed = await sharp(original).resize(192).jpeg({ quality: 74 }).toBuffer();
+  assert.ok(await samePhoto(original, compressed));
+  for (let y = 16; y < 24; y++) gradient.fill(58, y * 96 + 16, y * 96 + 24);
+  assert.equal(await samePhoto(original, await make(gradient)), false);
+});
+
+test('a reversed or ambiguous repair needs staff verification', async t => {
+  const frame = background => sharp({ create: { width: 24, height: 24, channels: 3, background } }).png().toBuffer();
+  const photos = await Promise.all([frame('green'), frame('blue')]);
+  let worse;
+  t.mock.method(global, 'fetch', async (_url, options) => {
+    const { format, model } = JSON.parse(options.body);
+    const result = format.properties.worse ? { first: 'A', second: 'B', worse }
+      : { afterFrame: 'site_photo', site: 'same', beforeDamage: 'visible', change: 'fixed',
+        landmarks: 'Same crossing', observation: 'Filled pothole' };
+    return Response.json({ model, done: true, message: { content: JSON.stringify(result) } });
+  });
+  for (worse of ['first', 'second', 'similar', 'unclear']) {
+    assert.equal((await compareRepair(...photos, 'Roads')).result, worse === 'first' ? 'fixed' : 'uncertain');
+  }
+});
+
+test('second opinions on ambiguous public scenes stay advisory', async () => {
+  const primary = { subject: 'public_scene', category: 'Unrelated photo', evidence: 'clear' };
+  const photo = await secondOpinion(primary, null, async () => ({ category: 'Streetlights' }));
+  assert.equal(photo.secondaryCategory, 'Streetlights');
+  assert.equal(photo.category, 'Unclear photo');
+  const text = { category: 'Streetlights', confidence: 0.95 };
+  assert.ok(reviewReasons(text.category, text, photo, { status: 'no_strong_ai_signal' }).length);
+  for (const change of [{ subject: 'screen_or_document' }, { subject: 'personal_or_indoor' },
+    { category: 'Water' }]) {
+    const input = { ...primary, ...change };
+    assert.equal(await secondOpinion(input, null, () => assert.fail('Unexpected second opinion')), input);
+  }
+});
+
+test('ordinary bins and lights can prompt review without suggesting a different department', async () => {
+  const { fixtureConflict } = require('../src/services/imageCategory');
+  for (const category of ['Waste', 'Streetlights']) {
+    const primary = { subject: 'public_scene', category, evidence: 'clear' };
+    for (const [score, warn] of [[28, true], [27, false], [21, false]]) {
+      const result = await secondOpinion(primary, null, async (_, options) => {
+        assert.equal(options.checkFixture, true);
+        return { conflict: fixtureConflict({ 'Public fixtures': score, [category]: 27 }) };
+      });
+      assert.equal(result.category, warn ? 'Unclear photo' : category);
+      assert.equal(result.evidence, warn ? 'uncertain' : 'clear');
+      assert.equal(result.secondaryCategory, undefined);
+    }
+    assert.equal(await secondOpinion(primary, null, async () => null), primary);
+  }
+});
+
+test('a possible open drain cannot be routed as a confirmed pothole', async () => {
+  const road = { subject: 'public_scene', category: 'Roads', evidence: 'clear',
+    scene: 'A hole in the road', model: 'qwen3-vl:8b-instruct', confidence: null };
+  const result = await secondOpinion(road, null, async () => ({ category: 'Drainage' }));
+  assert.equal(result.category, 'Unclear photo');
+  assert.equal(result.evidence, 'uncertain');
+  assert.equal(result.secondaryCategory, 'Drainage');
+  assert.equal(result.scene, road.scene);
+  for (const category of ['Roads', 'Drainage']) {
+    const text = { category, confidence: 0.95 };
+    assert.ok(reviewReasons(category, text, result, { status: 'no_strong_ai_signal' }).length);
+  }
+  for (const alternative of [null, { category: 'Roads' }, { category: 'Waste' }, { category: 'Unclear photo' }])
+    assert.equal(await secondOpinion(road, null, async () => alternative), road);
+});
+
+test('real road photos distinguish a missing cover from a water-filled pothole', async t => {
+  const fs = require('node:fs/promises');
+  const path = require('node:path');
+  const { cleanPhoto } = require('../src/services/photos');
+  const root = path.resolve(__dirname, '../../ml/photo-samples/urban');
+  const read = async name => (await cleanPhoto(await fs.readFile(path.join(root, name)))).data;
+  let hole, drain;
+  try {
+    hole = await read('pothole/6.jpg');
+    drain = await read('open_manhole/1130.jpg');
+  } catch (error) {
+    if (error.code === 'ENOENT') return t.skip('Local urban samples are optional');
+    throw error;
+  }
+  // Hold Qwen's prediction constant and exercise the real MobileCLIP and road classifier.
+  const road = { subject: 'public_scene', category: 'Roads', evidence: 'clear' };
+  assert.equal(await secondOpinion(road, hole), road);
+  const warning = await secondOpinion(road, drain);
+  assert.equal(warning.category, 'Unclear photo');
+  assert.equal(warning.secondaryCategory, 'Drainage');
+  assert.equal(warning.evidence, 'uncertain');
+});
+
+test('an embedded photo or personal item cannot substantiate a repair', () => {
+  const response = afterFrame => JSON.stringify({ afterFrame, site: 'same', change: 'fixed' });
+  for (const type of ['screen_or_document', 'unrelated'])
+    assert.equal(interpretRepair(response(type)), 'different_site');
+  assert.equal(interpretRepair(response('unclear')), 'uncertain');
+  assert.equal(interpretRepair(response('site_photo')), 'uncertain');
+  const proof = { afterFrame: 'site_photo', site: 'same', change: 'fixed', beforeDamage: 'visible',
+    landmarks: 'Same path and gate', observation: 'The hole has been filled.' };
+  assert.equal(interpretRepair(JSON.stringify(proof)), 'fixed');
+  for (const change of [{ landmarks: 'None' }, { beforeDamage: 'absent' }, { observation: '' }])
+    assert.equal(interpretRepair(JSON.stringify({ ...proof, ...change })), 'uncertain');
+  assert.throws(() => interpretRepair(response(undefined)));
+});
 
 test('drafting skips unclear and fallback photos and tolerates model errors', async t => {
   const photo = { model: 'qwen3-vl:8b-instruct', category: 'Waste', subject: 'public_scene',
@@ -54,6 +218,9 @@ test('Qwen cannot route weak, invalid, conflicting or fallback results automatic
   }
   assert.equal(parse({ subject: 'indistinct' }).category, 'Unclear photo');
   assert.equal(parse({ subject: 'indistinct', scene: 'no_public_problem' }).scene, '');
+  const labelOnly = parse({ scene: 'damaged_road_or_pavement' });
+  assert.equal(labelOnly.category, 'Unclear photo');
+  assert.ok(review(labelOnly).length);
   assert.throws(() => parse({ subject: 'unknown' }));
   assert.ok(review(parse({ evidence: 'uncertain' })).length);
   assert.ok(review(parse({ defect: 'discarded_garbage' })).length);
@@ -65,6 +232,60 @@ test('Qwen cannot route weak, invalid, conflicting or fallback results automatic
   assert.throws(() => parse({ defect: undefined, category: 'Roads' }));
   assert.throws(() => parse({ scene: '' }));
   assert.throws(() => parseResult('not JSON'));
+});
+
+test('traffic control and street lighting are separate types of equipment', () => {
+  const read = scene => parseResult(JSON.stringify({ subject: 'public_scene',
+    defect: 'damaged_street_lighting', evidence: 'clear', scene }));
+  for (const scene of ['A detached traffic light', 'ट्रैफिक सिग्नल गिर गया', 'वाहतूक सिग्नल तुटला'])
+    assert.equal(read(scene).category, 'Unclear photo');
+  assert.equal(read('Broken street lamp beside a traffic signal').category, 'Streetlights');
+});
+
+test('conflicting captions stay advisory and cannot override a screenshot or private photo', async () => {
+  const noModel = () => assert.fail('Unexpected classifier call');
+  for (const [scene, category] of [
+    ['A pedestrian crossing light is hanging off a pole', 'Other'],
+    ['A fallen traffic signal lies on the grass', 'Other'],
+    ['A stream of water shoots up from a ground-level source', 'Water'],
+    ['वाहतूक सिग्नल तुटला आहे', 'Other'],
+    ['जमीन से पानी का फव्वारा निकल रहा है', 'Water'],
+  ]) {
+    const primary = { scene, subject: 'other_subject', category: 'Unrelated photo', evidence: 'clear' };
+    const result = await secondOpinion(primary, null, noModel);
+    assert.equal(result.category, 'Unclear photo');
+    assert.equal(result.secondaryCategory, category);
+    assert.equal(result.evidence, 'uncertain');
+    for (const subject of ['screen_or_document', 'personal_or_indoor']) {
+      const input = { ...primary, subject };
+      assert.equal(await secondOpinion(input, null, noModel), input);
+    }
+  }
+});
+
+test('standing water alone cannot suggest a road defect', async () => {
+  const read = scene => secondOpinion({ subject: 'public_scene', category: 'Unclear photo',
+    evidence: 'uncertain', scene }, null, async () => ({ category: 'Roads' }));
+  for (const scene of ['Wet pavement', 'सड़क पर पानी है', 'रस्त्यावर पाणी आहे'])
+    assert.equal((await read(scene)).secondaryCategory, undefined);
+  assert.equal((await read('Water inside a pothole')).secondaryCategory, 'Roads');
+});
+
+test('water and drainage require supporting visual detail in the requested language', () => {
+  const read = (defect, scene) => parseResult(JSON.stringify({
+    subject: 'public_scene', defect, scene, evidence: 'clear',
+  }));
+  for (const scene of ['Wet pavement next to a barrier.', 'सड़क गीली है।', 'रस्ता ओला आहे.']) {
+    for (const defect of ['supply_pipe_or_tap_leak', 'sewer_or_flooding']) {
+      const result = read(defect, scene);
+      assert.equal(result.category, 'Unclear photo');
+      assert.equal(result.evidence, 'uncertain');
+    }
+  }
+  for (const scene of ['A pipe is spraying water.', 'नल से पानी टपक रहा है।', 'पाईप फुटला आहे.'])
+    assert.equal(read('supply_pipe_or_tap_leak', scene).category, 'Water');
+  for (const scene of ['A flooded road.', 'नाली बंद है।', 'गटार तुंबले आहे.'])
+    assert.equal(read('sewer_or_flooding', scene).category, 'Drainage');
 });
 
 test('floor scenes stay separate from the written claim and go to admin', () => {

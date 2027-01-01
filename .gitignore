@@ -12,10 +12,4 @@ __pycache__/
 *.key
 *.pem
 *.log
-*.p12
-.cache/
-.vscode/
-.idea/
-coverage/
-*.sqlite*
-*.dump
+ml/photo-samples/

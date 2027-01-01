@@ -1,4 +1,6 @@
+const { votePriorityStage } = require('./deadlines');
 const sharp = require('sharp');
+const { maxPixels } = require('../../../shared/photoPolicy.json');
 const { Types } = require('mongoose');
 
 function coordinates(lat, lng) {
@@ -15,14 +17,14 @@ function metres(a, b) {
   return 12742000 * Math.asin(Math.sqrt(Math.min(d, 1)));
 }
 
-// Approximate both pins before comparing. Repeated searches should not pinpoint a resident's exact coordinates.
+// Approximate both pins before comparing. Repeated searches should not pinpoint a citizen's exact coordinates.
 function grid(point) {
   return { lat: Math.round(point.lat * 2000) / 2000, lng: Math.round(point.lng * 2000) / 2000 };
 }
 
 // Difference hash compares local brightness changes even after a resize or re-encoding.
 async function photoHash(path) {
-  const pixels = await sharp(path, { limitInputPixels: 64000000 }).rotate()
+  const pixels = await sharp(path, { limitInputPixels: maxPixels }).rotate()
     .resize(9, 8, { fit: 'fill' }).removeAlpha().greyscale().raw().toBuffer();
   let bits = '';
   for (let i = 0; i < pixels.length; i++) {
@@ -84,7 +86,7 @@ function gate(text) {
 }
 
 function textMatch(draft, title) {
-  // Compare the resident's own draft only against the other report's public title.
+  // Compare the citizen's own draft only against the other report's public title.
   const details = [draft.title, draft.description, draft.address].filter(Boolean).join(' ');
   const a = keywords(details);
   const b = keywords(title);
@@ -137,10 +139,34 @@ function matchReport(draft, report) {
 
 function communityItem(c, userId) {
   return {
-    id: c.id, title: c.title, category: c.category, city: c.city, area: c.area, sector: c.sector,
+    ...(c.anonymousAlias ? { anonymousAlias: c.anonymousAlias } : {
+      ...(c.publicName && { publicName: c.publicName }),
+      ...(c.publicLocality && { publicLocality: c.publicLocality })
+    }),
+    id: c.id, reference: c.reference, title: c.title, category: c.category, city: c.city, area: c.area, sector: c.sector,
     priority: c.priority, status: c.status, count: c.supporters.length,
     mine: c.citizen.equals(userId), supported: c.supporters.some(id => id.equals(userId))
   };
+}
+
+// Publish the centre of a roughly 200 m grid cell, never the stored GPS object.
+function communityMapItem(report, userId, now = Date.now()) {
+  const item = communityItem(report, userId);
+  if (report.status === 'Resolved') {
+    // Older repairs recorded the evidence check, but no separate resolution date.
+    // updatedAt also changes on confirmation or notes and must not restart the clock.
+    const resolved = report.resolvedAt ?? report.repairReview?.checkedAt ?? report.createdAt;
+    const expires = new Date(resolved).getTime() + 24 * 60 * 60 * 1000;
+    if (!Number.isFinite(expires) || expires <= now) return null;
+    item.mapExpiresAt = expires;
+  }
+  const { lat, lng } = report.point || {};
+  const centre = n => (Math.floor(n * 500) * 2 + 1) / 1000;
+  if (Number.isFinite(lat) && Number.isFinite(lng)) {
+    item.approximatePoint = { lat: centre(lat), lng: centre(lng) };
+  }
+  item.escalated = Boolean(report.escalatedAt && report.status !== 'Resolved');
+  return item;
 }
 
 // The filter excludes prior voters. MongoDB applies both stages in one atomic update.
@@ -149,18 +175,16 @@ function addSupport(userId) {
     { $set: {
       supporters: { $concatArrays: [{ $ifNull: ['$supporters', []] }, [userId]] },
       updates: { $concatArrays: [{ $ifNull: ['$updates', []] }, [{
-        _id: new Types.ObjectId(), createdAt: new Date(), message: 'A resident supported this issue.'
+        _id: new Types.ObjectId(), createdAt: new Date(), message: 'A citizen supported this issue.',
+        communityEvent: { $cond: [{ $and: [
+          { $eq: [{ $size: { $ifNull: ['$supporters', []] } }, 2] },
+          { $ne: ['$priority', 'High'] },
+        ] }, 'high', null] },
       }]] },
       __v: { $add: [{ $ifNull: ['$__v', 0] }, 1] }
     } },
-    { $set: {
-      priority: { $switch: { branches: [
-        { case: { $eq: [{ $size: '$supporters' }, 3] }, then: 'High' },
-        { case: { $and: [{ $eq: [{ $size: '$supporters' }, 1] }, { $eq: ['$priority','Low'] }] }, then: 'Medium' }
-      ], default: '$priority' } }
-    } }
+    votePriorityStage(),
   ];
 }
 
-module.exports = { coordinates, photoHash, matchReport, communityItem, addSupport };
-
+module.exports = { coordinates, photoHash, matchReport, communityItem, communityMapItem, addSupport };

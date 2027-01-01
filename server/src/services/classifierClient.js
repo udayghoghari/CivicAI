@@ -46,13 +46,14 @@ async function screenImage(file) {
     if (!response.ok) throw new Error('Local image screening service is unavailable.');
     const result = await response.json();
     const score = result.aiGeneratedScore;
-    if (!Number.isFinite(score)) throw new Error('The image screening model returned no score.');
+    if (!Number.isFinite(score) || score < 0 || score > 1)
+      throw new Error('The image screening model returned an invalid score.');
     return {
       status: score >= 0.55 ? 'suspected_ai' : score <= 0.45 ? 'no_strong_ai_signal' : 'uncertain',
-      aiGeneratedScore: Math.max(0, Math.min(1, score)),
+      aiGeneratedScore: score,
       model: result.model || '',
       checkedAt: new Date(),
-      note: 'Automated screening only. This score is not proof of image origin; staff must review the photo and report.',
+      note: 'Automated screening only. This score is not proof of image origin; officers must review the photo and report.',
     };
   } catch (_) {
     return {
@@ -60,7 +61,7 @@ async function screenImage(file) {
       aiGeneratedScore: null,
       model: '',
       checkedAt: null,
-      note: 'Local image screening was unavailable. Staff review is required.',
+      note: 'Local image screening was unavailable. Officer review is required.',
     };
   }
 }

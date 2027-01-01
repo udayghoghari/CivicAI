@@ -214,6 +214,14 @@
   gap: 7px;
   margin-top: 12px;
 }
+.demo-actions:has([name="demoDepartment"]) {
+  flex-direction: column;
+}
+.demo-actions [name="demoDepartment"],
+.demo-actions:has([name="demoDepartment"]) [name="demoRole"] {
+  flex: none;
+  width: 100%;
+}
 .demo-actions select {
   height: 31px;
   flex: 1;

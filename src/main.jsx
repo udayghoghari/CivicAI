@@ -11,6 +11,7 @@ import './responsive.css';
 import './styles/mobile-dock.css';
 import './styles/report-wizard.css';
 import './styles/analysis.css';
+import './styles/interaction.css';
 
 createRoot(document.getElementById('root')).render(
   <React.StrictMode>

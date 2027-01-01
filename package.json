@@ -3,7 +3,12 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
+    "ai:phase17": "node scripts/checkPhase17.cjs",
     "ai:check": "node server/src/checkVision.js",
+    "ai:context": "node scripts/checkContext.cjs",
+    "ai:photos": "node scripts/checkPhotos.cjs",
+    "ai:repairs": "node scripts/checkRepairs.cjs",
+    "ai:urban": "node scripts/checkUrban.cjs",
     "test": "node --test server/test/community.test.js server/test/textReview.test.js server/test/workflow.test.js",
     "dev": "concurrently \"npm run server:dev\" \"npm run client:dev\"",
     "server:dev": "nodemon server/src/index.js",
@@ -11,6 +16,7 @@
     "build": "vite build",
     "start": "node server/src/index.js",
     "start:lan": "node server/src/index.js --lan",
+    "officers": "node server/src/seed.js --officers-only",
     "seed": "node server/src/seed.js"
   },
   "dependencies": {

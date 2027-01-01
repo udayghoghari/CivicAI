@@ -442,16 +442,66 @@ select:focus-visible {
   overflow-y: auto;
   overscroll-behavior: contain;
 }
+.inbox-toolbar {
+  position: sticky;
+  top: -7px;
+  background: white;
+  border-bottom: 1px solid #e0ebe5;
+  padding-bottom: 8px;
+  z-index: 1;
+}
 .inbox-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
   padding: 8px;
-  position: sticky;
-  top: -7px;
-  background: white;
-  border-bottom: 1px solid #e0ebe5;
+  min-height: 50px;
+  flex-wrap: wrap;
+}
+.inbox-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.desk-updates .inbox-filters button {
+  width: auto;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 44px;
+  padding: 6px 8px;
+  justify-content: center;
+  text-align: center;
+  font-size: 13px;
+  background: #f1f5f2;
+  color: #26533d;
+}
+.desk-updates .inbox-filters button[aria-pressed=true] {
+  background: #16593f;
+  color: white;
+}
+.desk-updates .inbox-item {
+  display: block;
+  line-height: 1.5;
+  border-bottom: 1px solid #e3ebe6;
+  scroll-margin-top: 210px;
+}
+.desk-updates .inbox-item span {
+  display: block;
+  margin: 4px 0;
+}
+.escalation-label {
+  display: block;
+  width: fit-content;
+  margin-bottom: 5px;
+  background: #fff0d6;
+  color: #87400c;
+  font-size: 12px;
+  border-radius: 6px;
+  padding: 3px 7px;
+}
+@media (max-height: 520px) {
+  .inbox-toolbar { position: static; }
 }
 .desk-updates .inbox-head button {
   width: auto;
@@ -482,6 +532,7 @@ select:focus-visible {
   overflow-wrap: anywhere;
 }
 .desk-updates small {
+  display: block;
   color: var(--muted);
 }
 .desk-top .mobile-search,

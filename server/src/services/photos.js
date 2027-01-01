@@ -1,8 +1,9 @@
 const sharp = require('sharp');
+const { maxPixels } = require('../../../shared/photoPolicy.json');
 
 // Re-encoding strips EXIF (including GPS), embedded thumbnails and trailing data.
 async function cleanPhoto(input, declaredType) {
-  const image = sharp(input, { limitInputPixels: 64000000, failOn: 'warning' });
+  const image = sharp(input, { limitInputPixels: maxPixels, failOn: 'warning' });
   const { format, pages } = await image.metadata();
   const ext = { jpeg: 'jpg', png: 'png', webp: 'webp' }[format];
   if (!ext || pages > 1 || (declaredType && declaredType !== 'image/' + format))
